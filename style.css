@@ -396,6 +396,10 @@ button, input, select {
 .win-stamp-gold {
   background: var(--accent-dim); color: var(--accent);
 }
+.win-stamp-relic {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--accent-dim); color: var(--accent);
+}
 
 /* ==================== DE-BOXED MAIN STAGE ==================== */
 .main-grid {
@@ -540,6 +544,7 @@ button, input, select {
 .atlas-cell.current .atlas-stars { color: var(--accent-ink); }
 .atlas-cell.current .atlas-stars .off { color: var(--accent-dim); }
 .atlas-floor { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.atlas-floor-row { display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
 .atlas-name { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .atlas-stars { display: inline-flex; gap: 2px; color: var(--accent); }
 .atlas-stars svg { width: 11px; height: 11px; }
@@ -580,6 +585,31 @@ button, input, select {
 .badge-toast-text { display: flex; flex-direction: column; gap: 1px; }
 .badge-toast-kicker { font-size: 10.5px; font-weight: 700; color: var(--accent); }
 .badge-toast-text strong { font-size: 13px; color: var(--text); }
+
+/* ==================== IRONMAN BLESSINGS (BORDERLESS 5-TIER TONAL) ==================== */
+.ironman-blessings { display: flex; flex-wrap: wrap; gap: 5px; }
+.blessing-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 7px 3px 4px; border-radius: var(--r);
+  background: var(--accent-dim); color: var(--accent);
+  font-size: 11px; font-weight: 700;
+}
+.blessing-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+}
+.blessing-card {
+  background: var(--l2); color: var(--text); border-radius: var(--r);
+  padding: 14px 12px; display: flex; flex-direction: column; align-items: center;
+  gap: 8px; text-align: center; cursor: pointer;
+}
+.blessing-card:hover { background: var(--l3); }
+.blessing-card:active { background: var(--l4); }
+.blessing-icon-box {
+  width: 42px; height: 42px; border-radius: var(--r);
+  background: var(--l0); display: grid; place-items: center; overflow: hidden; flex-shrink: 0;
+}
+.blessing-name { font-size: 14px; font-weight: 700; color: var(--accent); }
+.blessing-desc { font-size: 12px; color: var(--muted); line-height: 1.45; }
 
 /* ==================== SIDEBAR PANELS ==================== */
 .side-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; max-width: 100%; }
@@ -693,4 +723,5 @@ button, input, select {
   .atlas-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .atlas-grid-compact { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .badges-grid { grid-template-columns: 1fr; }
+  .blessing-grid { grid-template-columns: 1fr; }
 }

@@ -1,10 +1,22 @@
 (function (global) {
   'use strict';
 
+  // V9.0 Adaptive Pentatonic Flow Audio Engine (6 Biome Scales + Generative Step Harmony)
+  const BIOME_SCALES = {
+    novice:  [261.63, 293.66, 329.63, 392.00, 440.00], // C major pentatonic (Moss Hall)
+    adept:   [293.66, 329.63, 392.00, 440.00, 523.25], // D dorian pentatonic (Frost Cavern)
+    mastery: [246.94, 293.66, 329.63, 392.00, 493.88], // E minor pentatonic (Forged Cellar)
+    expert:  [261.63, 311.13, 349.23, 392.00, 466.16], // C minor / astral pentatonic
+    grand:   [220.00, 261.63, 293.66, 329.63, 392.00], // A crimson sanctuary pentatonic
+    endless: [277.18, 311.13, 369.99, 415.30, 493.88]  // Void ancient pentatonic
+  };
+
   class MazeAudio {
     constructor() {
       this.ctx = null;
       this.muted = false;
+      this.biome = 'novice';
+      this.flowStep = 0;
     }
 
     unlock() {
@@ -20,6 +32,16 @@
 
     setMuted(m) {
       this.muted = !!m;
+    }
+
+    setBiome(tierId) {
+      this.biome = BIOME_SCALES[tierId] ? tierId : 'novice';
+      this.flowStep = 0;
+    }
+
+    _scaleNote(idx, octMult) {
+      const sc = BIOME_SCALES[this.biome] || BIOME_SCALES.novice;
+      return sc[((idx % sc.length) + sc.length) % sc.length] * (octMult || 1);
     }
 
     tone(freq, dur, type, gainPeak, delay, freqEnd) {
@@ -43,16 +65,27 @@
       } catch (_) {}
     }
 
-    step() { this.tone(215 + Math.random() * 20, 0.05, 'triangle', 0.04, 0, 145); }
-    bump() { this.tone(110, 0.085, 'sine', 0.055, 0, 68); }
-    undo() { this.tone(330, 0.07, 'sine', 0.04, 0, 240); }
+    step() {
+      const f = this._scaleNote(this.flowStep++, 0.75);
+      this.tone(f, 0.06, 'triangle', 0.036, 0, f * 0.72);
+    }
+    bump() {
+      this.flowStep = 0;
+      this.tone(110, 0.085, 'sine', 0.055, 0, 68);
+    }
+    undo() {
+      this.flowStep = Math.max(0, this.flowStep - 1);
+      this.tone(330, 0.07, 'sine', 0.04, 0, 240);
+    }
     ice() {
-      this.tone(620, 0.15, 'sine', 0.045, 0, 980);
-      this.tone(920, 0.14, 'triangle', 0.025, 0.02, 1240);
+      const n1 = this._scaleNote(this.flowStep + 1, 2);
+      this.tone(n1, 0.15, 'sine', 0.044, 0, n1 * 1.45);
+      this.tone(n1 * 1.5, 0.14, 'triangle', 0.024, 0.02, n1 * 1.85);
     }
     key() {
-      this.tone(587.33, 0.14, 'sine', 0.068, 0);
-      this.tone(880, 0.22, 'triangle', 0.062, 0.065);
+      const n1 = this._scaleNote(2, 2), n2 = this._scaleNote(4, 2);
+      this.tone(n1, 0.14, 'sine', 0.065, 0);
+      this.tone(n2, 0.22, 'triangle', 0.06, 0.065);
     }
     phaseSwitch(phase) {
       if (phase === 1) {
@@ -77,6 +110,24 @@
       this.tone(180, 0.08, 'sawtooth', 0.032, 0, 75);
       this.tone(120, 0.1, 'triangle', 0.04, 0.05, 58);
     }
+    bridgeFill() {
+      this.tone(165, 0.12, 'triangle', 0.07, 0, 120);
+      this.tone(330, 0.16, 'sine', 0.052, 0.06, 440);
+    }
+    meltIce() {
+      this.tone(780, 0.14, 'sine', 0.045, 0, 360);
+      this.tone(520, 0.18, 'triangle', 0.038, 0.04, 240);
+    }
+    echoStep() {
+      const f = this._scaleNote(this.flowStep, 1.5);
+      this.tone(f, 0.075, 'sine', 0.03, 0.025, f * 1.12);
+    }
+    relic() {
+      [0, 1, 2, 4].forEach((s, i) => this.tone(this._scaleNote(s, 2.5), 0.24, 'sine', 0.058, i * 0.055));
+    }
+    blessing() {
+      [0, 2, 3, 4].forEach((s, i) => this.tone(this._scaleNote(s, 2), 0.22, 'triangle', 0.058, i * 0.06));
+    }
     spring() {
       this.tone(280, 0.16, 'sine', 0.065, 0, 740);
       this.tone(420, 0.14, 'triangle', 0.042, 0.04, 960);
@@ -90,15 +141,13 @@
       this.tone(783.99, 0.24, 'sine', 0.04, 0.06);
     }
     win() {
-      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
-      notes.forEach((n, i) => this.tone(n, 0.34, i % 2 === 0 ? 'sine' : 'triangle', 0.062, i * 0.075));
+      [0, 1, 2, 3, 4].forEach((s, i) => this.tone(this._scaleNote(s, 2), 0.34, i % 2 === 0 ? 'sine' : 'triangle', 0.06, i * 0.07));
     }
     uiClick() {
       this.tone(420, 0.045, 'triangle', 0.04, 0, 560);
     }
     startRun() {
-      const notes = [392, 523.25, 659.25, 783.99];
-      notes.forEach((n, i) => this.tone(n, 0.16, 'triangle', 0.055, i * 0.055));
+      [0, 1, 2, 4].forEach((s, i) => this.tone(this._scaleNote(s, 1.5), 0.16, 'triangle', 0.052, i * 0.055));
     }
     tick() {
       this.tone(880, 0.04, 'square', 0.025, 0, 660);

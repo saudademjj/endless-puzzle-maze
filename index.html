@@ -16,7 +16,7 @@
         <div class="title-edition">无尽迷塔 · 像素解密版</div>
         <div class="icon-actions">
           <button id="titleBtnAtlas" class="btn" type="button">星图</button>
-          <button id="titleBtnBadges" class="btn" type="button">勋章 0/8</button>
+          <button id="titleBtnBadges" class="btn" type="button">勋章 0/10</button>
           <button id="titleBtnFog" class="btn" type="button">迷雾：开</button>
           <button id="titleBtnMute" class="btn" type="button">音效</button>
           <button id="titleBtnTheme" class="btn" type="button">白昼</button>
@@ -135,6 +135,7 @@
                 <span id="winSteps"></span>
               </div>
               <div class="win-actions">
+                <button id="btnReplaySolution" class="btn" type="button">回放破局</button>
                 <button id="btnReplayFloor" class="btn" type="button">重玩本层</button>
                 <button id="btnNextFloor" class="btn btn-primary" type="button">下一层 →</button>
               </div>
@@ -189,6 +190,7 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
               <span>重来 (R)</span>
             </button>
+            <button id="btnWaitTurn" class="btn hidden" type="button">调拍 (Space)</button>
           </div>
           <div class="dpad" aria-label="方向控制">
             <div></div>
@@ -274,7 +276,8 @@
               <strong id="ironmanBudgetVal">20 步</strong>
             </div>
           </div>
-          <div class="sub-desc">明棋精算法则：全局视野敞开，全程禁止撤回与重来，严苛步数耗尽即宣告远征终结。</div>
+          <div id="ironmanBlessingsRow" class="ironman-blessings hidden" aria-label="已获圣殿祝福"></div>
+          <div class="sub-desc">明棋精算法则：全局视野敞开，禁用常规撤回与重来；每连破 2 层可择一「圣殿祝福」强化本轮远征。</div>
           <div class="inline-row">
             <button id="btnRestartIronman" class="btn btn-primary flex-1" type="button">重新远征</button>
             <button id="btnGiveUpIronman" class="btn btn-danger flex-1" type="button">结束结算</button>
@@ -297,7 +300,7 @@
         <!-- Custom Lab Panel -->
         <section id="panelCustom" class="panel-card hidden">
           <div class="panel-title">自由定制</div>
-          <div id="custPresetGrid" class="tier-grid five-col"></div>
+          <div id="custPresetGrid" class="tier-grid"></div>
           <div class="form-grid">
             <div class="field-row">
               <span>棋盘尺寸</span>
@@ -350,6 +353,7 @@
               <label class="check-pill"><input id="custSpring" type="checkbox" checked /> 弹簧板</label>
               <label class="check-pill"><input id="custIce" type="checkbox" /> 冰面</label>
               <label class="check-pill"><input id="custParity" type="checkbox" /> 日月石门</label>
+              <label class="check-pill"><input id="custEcho" type="checkbox" /> 影偶共步</label>
             </div>
             <div class="field-row">
               <span>盘面种子</span>
@@ -358,7 +362,10 @@
                 <button id="btnCustRandSeed" class="btn btn-ic" type="button">换签</button>
               </div>
             </div>
-            <button id="btnGenCustom" class="btn btn-primary" type="button">筑造新迷宫</button>
+            <div class="inline-row">
+              <button id="btnGenCustom" class="btn btn-primary flex-1" type="button">筑造新迷宫</button>
+              <button id="btnCopyCustomLink" class="btn" type="button">复制链接</button>
+            </div>
           </div>
         </section>
 
@@ -392,7 +399,8 @@
             </div>
             <div class="inline-row">
               <button id="btnWsCopy" class="btn flex-1" type="button">复制分享码</button>
-              <button id="btnWsImport" class="btn flex-1" type="button">载入分享码</button>
+              <button id="btnWsShareLink" class="btn flex-1" type="button">挑战链接</button>
+              <button id="btnWsImport" class="btn flex-1" type="button">载入</button>
             </div>
             <input id="wsCodeInput" type="text" placeholder="粘贴分享码" class="code-input" />
             <div id="wsStatus" class="sub-desc"></div>
@@ -411,6 +419,7 @@
         <div class="keybind-row"><span>触控与鼠标</span><kbd>滑动 / 点选已探明路径</kbd></div>
         <div class="keybind-row"><span>撤回一步</span><kbd>Z / Backspace</kbd></div>
         <div class="keybind-row"><span>重置本层（保留记忆）</span><kbd>R</kbd></div>
+        <div class="keybind-row"><span>原位调拍（祝福激活时）</span><kbd>Space</kbd></div>
         <div class="keybind-row"><span>切换迷雾</span><kbd>F</kbd></div>
         <div class="keybind-row"><span>暂停与菜单</span><kbd>Esc</kbd></div>
       </div>
@@ -445,11 +454,24 @@
       <div class="modal-head">
         <div>
           <h3 id="badgesTitle">像素勋章馆</h3>
-          <div id="badgesSubtitle" class="modal-sub">已解锁 0 / 8 枚像素勋章</div>
+          <div id="badgesSubtitle" class="modal-sub">已解锁 0 / 10 枚像素勋章</div>
         </div>
         <button id="btnCloseBadges" class="btn" type="button">关闭</button>
       </div>
       <div id="badgesGrid" class="badges-grid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== IRONMAN BLESSING DRAFT MODAL ==================== -->
+  <div id="blessingModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="blessingTitle">
+    <div class="win-card modal-wide">
+      <div class="modal-head">
+        <div>
+          <h3 id="blessingTitle">圣殿祝福 · 三选一</h3>
+          <div id="blessingSubtitle" class="modal-sub">择一赐福携入更深层的铁人深渊</div>
+        </div>
+      </div>
+      <div id="blessingGrid" class="blessing-grid"></div>
     </div>
   </div>
 

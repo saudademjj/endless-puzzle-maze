@@ -140,6 +140,32 @@
     return cur;
   }
 
+  // V9.0 Six-Tier Pure-Solid Sanctum Biomes (Masonry & Flagstone Palette Shifts per Tier!)
+  const BIOME_OVERRIDES = {
+    dark: {
+      novice:  { d: '#131d1b', D: '#182522', q: '#20312d', s: '#1e2e2a', S: '#314b42', m: '#527868', M: '#86b39d', f: '#060a09' },
+      adept:   { d: '#121b29', D: '#172336', q: '#203048', s: '#1c2a3e', S: '#2f4666', m: '#4f729c', M: '#89b2db', f: '#05080f' },
+      mastery: { d: '#1d1512', D: '#261b17', q: '#33241e', s: '#2e211b', S: '#4d362b', m: '#785442', M: '#b0846a', f: '#0a0706' },
+      expert:  { d: '#161326', D: '#1d1933', q: '#292247', s: '#231d3b', S: '#3a3061', m: '#5c4e94', M: '#9386cc', f: '#07060f' },
+      grand:   { d: '#1f1116', D: '#29161d', q: '#381e28', s: '#331922', S: '#542838', m: '#824056', M: '#ba738a', f: '#0c0508' },
+      endless: { d: '#111118', D: '#171721', q: '#242230', s: '#1c1b24', S: '#302d3d', m: '#575068', M: '#c9a659', f: '#050508' }
+    },
+    light: {
+      novice:  { d: '#f0f2e6', D: '#e5ead9', q: '#d1dac3', s: '#5c6b58', S: '#85967e', m: '#a4b59d', M: '#cad6c3' },
+      adept:   { d: '#edf3f7', D: '#e2ebf2', q: '#cddbe6', s: '#556778', S: '#7e93a8', m: '#9eb2c7', M: '#c5d4e3' },
+      mastery: { d: '#f7efe6', D: '#efe3d5', q: '#decdb8', s: '#755c4a', S: '#a1826c', m: '#bfa28c', M: '#dec9b6' },
+      expert:  { d: '#f3eff7', D: '#e9e2f0', q: '#d7cce3', s: '#655a78', S: '#8e81a6', m: '#ada1c4', M: '#d1c8e3' },
+      grand:   { d: '#f7eded', D: '#f0e1e1', q: '#e0caca', s: '#78555c', S: '#a67b84', m: '#c49ca4', M: '#e0c3c9' },
+      endless: { d: '#f7f3e6', D: '#efe8d5', q: '#ded4b8', s: '#69604d', S: '#968a6e', m: '#b8aa88', M: '#dbcfad' }
+    }
+  };
+
+  function getBiomePalette(themeKey, biomeId) {
+    const base = BASE_PALETTES[themeKey] || BASE_PALETTES.dark;
+    const ov = BIOME_OVERRIDES[themeKey] && BIOME_OVERRIDES[themeKey][biomeId];
+    return ov ? Object.assign({}, base, ov) : base;
+  }
+
   // Exact horizontal pixel-matrix mirror (for left-facing explorer with zero canvas transforms!)
   function mirrorMatrix(rows) {
     return rows.map((row) => row.split('').reverse().join(''));
@@ -1288,6 +1314,155 @@
       '..kMMMk.........',
       '.kMMMMMk........',
       '.kkkkkkk........'
+    ],
+    // V9.0 Spectral Echo Twin Statue (horizontal mirror companion!)
+    echo_0: [
+      '....kkkkkkkk....',
+      '...kMMMMMMMMk...',
+      '..kMMmmmmmmMMk..',
+      '..kMmccccccmMk..',
+      '.kMMckkkkkkcMMk.',
+      '.kMmkCCkkCCkmMk.',
+      '..kMkckkkkckMk..',
+      '..kMMccccccMMk..',
+      '.kMuuUUUUUUuuMk.',
+      '.kMUuUcCCcUuUMk.',
+      '.kMUuUcwwcUuUMk.',
+      '..kMuUcCCcUuMk..',
+      '..kMuuUUUUuuMk..',
+      '...kMMuuuuMMk...',
+      '...ksskkkkssk...',
+      '....kkkkkkkk....'
+    ],
+    echo_1: [
+      '....kkkkkkkk....',
+      '...kMMMMMMMMk...',
+      '..kMMmmmmmmMMk..',
+      '..kMmccccccmMk..',
+      '.kMMckkkkkkcMMk.',
+      '.kMmkwwkkwwkmMk.',
+      '..kMkckkkkckMk..',
+      '..kMMccccccMMk..',
+      '.kMuuUUUUUUuuMk.',
+      '.kMUuUcwwcUuUMk.',
+      '.kMUuUcCCcUuUMk.',
+      '..kMuUcwwcUuMk..',
+      '..kMuuUUUUuuMk..',
+      '...kMMuuuuMMk...',
+      '...ksskkkkssk...',
+      '....kkkkkkkk....'
+    ],
+    // V9.0 Flame-Charged Explorer (blazing crimson-gold Sacred Flame on lantern!)
+    explorer_flame_0: [
+      '....kkkkkk......',
+      '...kBBBBBBk.....',
+      '..kBnBBBBnBk....',
+      '..kggggggggk....',
+      '.kBBBBBBBBBBk...',
+      '..kkppppppkk.kk.',
+      '...kpkppkpk.kROk',
+      '...kppppppkkOGGk',
+      '..kUukppkuUkOwwk',
+      '.kUUUcUUcUUkkGGk',
+      '.kUUUcUUcUUkkwGk',
+      '.kbbbbggbbbbkoGk',
+      '..kUUUUUUUUk.kk.',
+      '..kUuuUUuuUk....',
+      '...kBBkkBBk.....',
+      '...kkkkkkkk.....'
+    ],
+    explorer_flame_1: [
+      '....kkkkkk......',
+      '...kBBBBBBk.....',
+      '..kBnBBBBnBk....',
+      '..kggggggggk....',
+      '.kBBBBBBBBBBk...',
+      '..kkppppppkkkROk',
+      '...kpkppkpk.kGGk',
+      '...kppppppkkOwwk',
+      '..kUukppkuUkOGGk',
+      '.kUUUcUUcUUkkwGk',
+      '.kUUUcUUcUUkkGGk',
+      '.kbbbbggbbbbkoGk',
+      '..kUUUUUUUUk.kk.',
+      '..kUuuUUuuUk....',
+      '...kBBkkBBk.....',
+      '...kkkkkkkk.....'
+    ],
+    // V9.0 Optional Sanctum Star Core (Relic)
+    relic_0: [
+      '.......kk.......',
+      '......kGGk......',
+      '......kggk......',
+      '...kk.kGGk.kk...',
+      '..kGgkGwwGkGgk..',
+      '...kGgGwwGgGk...',
+      '.kkkGGwwwwGGkkk.',
+      'kGGgwwwwwwwwgGGk',
+      'kOogwwwwwwwwgoOk',
+      '.kkkOOwwwwOOkkk.',
+      '...kOgGwwGgOk...',
+      '..kOgkGwwGkOgk..',
+      '...kk.kggk.kk...',
+      '......kOok......',
+      '......kOOk......',
+      '.......kk.......'
+    ],
+    relic_1: [
+      '.......kk.......',
+      '......kwwk......',
+      '......kGGk......',
+      '..kkk.kggk.kkk..',
+      '..kGgkGwwGkGgk..',
+      '...kGGwwwwGGk...',
+      '.kkkGwwwwwwGkkk.',
+      'kwwGGwwwwwwGGwwk',
+      'kGGggwwwwwwggGGk',
+      '.kkkOgwwwwgOkkk.',
+      '...kOgGwwGgOk...',
+      '..kOgkGwwGkOgk..',
+      '..kkk.kggk.kkk..',
+      '......kggk......',
+      '......kOOk......',
+      '.......kk.......'
+    ],
+    // V9.0 Wooden Crate Bridged Collapsed Pit
+    crumble_filled: [
+      'kkkkkkkkkkkkkkkk',
+      'kffkBBBBBBBBkffk',
+      'kfkMMBnnnnBMMkfk',
+      'kfkMMBnnnNBMMkfk',
+      'kfkkkkBnnBkkkkfk',
+      'kfkBnnBnnBnnBkfk',
+      'kfkBnnBNNBnnBkfk',
+      'kfkBnnBnnBnnBkfk',
+      'kfkBnnBNNBnnBkfk',
+      'kfkBnnBnnBnnBkfk',
+      'kfkBBBBBBBBBBkfk',
+      'kfkkkkBbbBkkkkfk',
+      'kfkMMBbbbbBMMkfk',
+      'kfkMMBBBBBBMMkfk',
+      'kffkbbbbbbbbkffk',
+      'kkkkkkkkkkkkkkkk'
+    ],
+    // V9.0 Melted Ice Dry Stone
+    ice_melted: [
+      'IIqqqqqqqqqqqqII',
+      'IIddddddddddddII',
+      'qIddddddddddddIq',
+      'qddddddddddDdddq',
+      'qddddddddddddddq',
+      'qddDdddddddddddq',
+      'qddddddddddddddq',
+      'qddddddddddddddq',
+      'qddddddddddddddq',
+      'qddddddddddddddq',
+      'qddddddddddDdddq',
+      'qddddddddddddddq',
+      'qdddDddddddddddq',
+      'qIddddddddddddIq',
+      'IIddddddddddddII',
+      'IIqqqqqqqqqqqqII'
     ]
   };
 
@@ -1327,9 +1502,13 @@
         atlas.sprites[`conv_${dir}_${f}`] = compileSprite(rotated, p32);
       }
     }
-    // Pre-bake left-facing mirrored explorer sprites (crisp integer pixels!)
+    // Pre-bake left-facing mirrored explorer & echo sprites (crisp integer pixels!)
     atlas.sprites.explorer_0_l = compileSprite(mirrorMatrix(SPRITE_DEFS.explorer_0), p32);
     atlas.sprites.explorer_1_l = compileSprite(mirrorMatrix(SPRITE_DEFS.explorer_1), p32);
+    atlas.sprites.explorer_flame_0_l = compileSprite(mirrorMatrix(SPRITE_DEFS.explorer_flame_0), p32);
+    atlas.sprites.explorer_flame_1_l = compileSprite(mirrorMatrix(SPRITE_DEFS.explorer_flame_1), p32);
+    atlas.sprites.echo_0_l = compileSprite(mirrorMatrix(SPRITE_DEFS.echo_0), p32);
+    atlas.sprites.echo_1_l = compileSprite(mirrorMatrix(SPRITE_DEFS.echo_1), p32);
     return atlas;
   }
 
@@ -1345,6 +1524,7 @@
       this.T = engine.T;
       this.engine = engine;
       this.themeName = 'dark';
+      this.biomeId = 'novice';
       this.atlases = {};
       this._iconCache = {};
 
@@ -1369,35 +1549,43 @@
 
       this.playerAnim = null;
       this.bumpAnim = null;
+      this.echoAnim = null;
+      this.echoBumpAnim = null;
+      this.echoFacing = -1;
       this.shakeAnim = null;
       this.facing = 1; // 1 = right, -1 = left
       this.blockAnims = [];
       this.ripples = [];
       this.particles = [];
+      this.causalPulses = [];
+      this.winTrailAnim = null;
+      this.ambientAcc = 0;
       this.winFlash = 0;
       this.lastFrame = performance.now();
       this.rafId = null;
 
-      this._ensureThemeAtlas('dark');
+      this._ensureThemeAtlas('dark', 'base');
       this._loop = this._loop.bind(this);
     }
 
-    _ensureThemeAtlas(name) {
+    _ensureThemeAtlas(name, biomeId) {
       const key = name === 'light' ? 'light' : 'dark';
-      if (!this.atlases[key]) {
-        const litHex = BASE_PALETTES[key];
+      const bId = biomeId || 'base';
+      const cacheKey = `${key}:${bId}`;
+      if (!this.atlases[cacheKey]) {
+        const litHex = bId === 'base' ? BASE_PALETTES[key] : getBiomePalette(key, bId);
         const dimHex = bakeDimPalette(litHex, key === 'light');
-        this.atlases[key] = {
+        this.atlases[cacheKey] = {
           lit: buildAtlas(litHex),
           dim: buildAtlas(dimHex)
         };
       }
-      return this.atlases[key];
+      return this.atlases[cacheKey];
     }
 
     setTheme(name) {
       this.themeName = name === 'light' ? 'light' : 'dark';
-      this._ensureThemeAtlas(this.themeName);
+      this._ensureThemeAtlas(this.themeName, this.biomeId);
       if (this.level && this.state) {
         try { this.draw(performance.now(), 0); } catch (_) {}
       }
@@ -1405,7 +1593,7 @@
 
     // Renders a 100% opaque 16x16 pixel-art PNG thumbnail (supports lit or pure-solid dim atlas for locked badges!)
     getSpriteIconDataUrl(spriteKey, bgHex, isDim) {
-      const pair = this._ensureThemeAtlas(this.themeName);
+      const pair = this._ensureThemeAtlas(this.themeName, 'base');
       const atlas = isDim ? pair.dim : pair.lit;
       const bg = bgHex || atlas.palette.d;
       const cacheKey = `${this.themeName}:${isDim ? 'd' : 'l'}:${spriteKey}:${bg}`;
@@ -1443,17 +1631,27 @@
       const preserveFog = !!(opts && opts.preserveFog && this.level === level);
       this.level = level;
       this.state = state;
+      this.biomeId = (level && level.tier && level.tier.id) ? level.tier.id : 'novice';
+      this._ensureThemeAtlas(this.themeName, this.biomeId);
       this.visited = new Set(state ? [state.p] : []);
       if (!preserveFog) this.exploredFog = new Set();
       this.litLanterns = new Set();
       this.playerAnim = null;
+      this.echoAnim = null;
+      this.echoBumpAnim = null;
+      this.echoFacing = -1;
       this.shakeAnim = null;
       this.facing = 1;
       this.blockAnims = [];
       this.ripples = [];
       this.particles = [];
+      this.causalPulses = [];
+      this.winTrailAnim = null;
       this.winFlash = 0;
-      if (state) this.revealFogAround(state.p, level.fogRadius || 3.2);
+      if (state) {
+        this.revealFogAround(state.p, level.fogRadius || 3.2);
+        if (state.echo >= 0) this.revealFogAround(state.echo, 2.3);
+      }
       this.resize();
     }
 
@@ -1468,6 +1666,11 @@
       const px = this.state.p % w, py = (this.state.p - px) / w;
       const r = this.getFogRadius();
       if ((x - px) * (x - px) + (y - py) * (y - py) <= r * r) return true;
+      // Echo Twin emits a compact cool spectral aura so players can read Mirror Twin across walls!
+      if (this.state.echo >= 0) {
+        const ex = this.state.echo % w, ey = (this.state.echo - ex) / w;
+        if ((x - ex) * (x - ex) + (y - ey) * (y - ey) <= 2.3 * 2.3) return true;
+      }
       for (let i = 0; i < this.level.torches.length; i++) {
         if (this.state.torchMask & (1 << i)) {
           const ti = this.level.torches[i], tx = ti % w, ty = (ti - tx) / w;
@@ -1497,11 +1700,32 @@
       }
     }
 
+    spawnCausalPulses(fromIdx, targetIndices, color) {
+      if (!this.level || fromIdx < 0 || !targetIndices || !targetIndices.length) return;
+      const fromC = this.tileCenter(fromIdx);
+      const now = performance.now();
+      const maxTargets = Math.min(4, targetIndices.length);
+      for (let t = 0; t < maxTargets; t++) {
+        const toC = this.tileCenter(targetIndices[t]);
+        for (let k = 0; k < 3; k++) {
+          this.causalPulses.push({
+            x0: fromC.x, y0: fromC.y, x1: toC.x, y1: toC.y,
+            color, startTime: now + k * 48, duration: 340
+          });
+        }
+      }
+    }
+
+    triggerWinTrail(pathIndices) {
+      if (!pathIndices || pathIndices.length < 2) return;
+      this.winTrailAnim = { path: pathIndices.slice(), startTime: performance.now(), duration: 420 };
+    }
+
     updateState(state, moveResult) {
       this.state = state;
       const now = performance.now();
       const T = this.T;
-      const pal = this._ensureThemeAtlas(this.themeName).lit.palette;
+      const pal = this._ensureThemeAtlas(this.themeName, this.biomeId).lit.palette;
 
       if (moveResult && moveResult.playerPath && moveResult.playerPath.length > 1) {
         const p0 = moveResult.playerPath[0], p1 = moveResult.playerPath[moveResult.playerPath.length - 1];
@@ -1519,12 +1743,44 @@
       }
       this.visited.add(state.p);
       this.revealFogAround(state.p);
+      if (state.echo >= 0) this.revealFogAround(state.echo, 2.3);
 
       if (moveResult && moveResult.events) {
         for (const ev of moveResult.events) {
           if (ev.type === 'push') {
             this.blockAnims.push({ toIdx: ev.to, path: ev.path, startTime: now, duration: ev.path.length > 2 ? 150 : 95 });
             this.spawnParticles(ev.to, pal.n, 6);
+          } else if (ev.type === 'bridge_fill') {
+            this.spawnRipple(ev.tile, pal.n, this.tileSize * 1.25);
+            this.spawnParticles(ev.tile, pal.N, 14);
+            this.triggerShake(2, 120);
+          } else if (ev.type === 'melt_ice') {
+            this.spawnRipple(ev.tile, pal.O, this.tileSize * 1.2);
+            this.spawnParticles(ev.tile, pal.C, 12);
+            this.spawnParticles(ev.tile, pal.g, 8);
+            this.triggerShake(1, 90);
+          } else if (ev.type === 'flame_charge') {
+            this.spawnRipple(ev.tile, pal.O, this.tileSize * 1.0);
+            this.spawnParticles(ev.tile, pal.G, 10);
+          } else if (ev.type === 'relic') {
+            this.spawnRipple(ev.tile, pal.G, this.tileSize * 1.5);
+            this.spawnRipple(ev.tile, pal.g, this.tileSize * 1.05);
+            this.spawnParticles(ev.tile, pal.G, 18);
+          } else if (ev.type === 'echo_move') {
+            if (ev.path && ev.path.length > 1) {
+              const e0 = ev.path[0], e1 = ev.path[ev.path.length - 1];
+              const edx = (e1 % this.level.w) - (e0 % this.level.w);
+              if (edx < 0) this.echoFacing = -1;
+              else if (edx > 0) this.echoFacing = 1;
+              this.echoAnim = { path: ev.path, startTime: now, duration: ev.path.length > 2 ? 150 : 95 };
+              for (const idx of ev.path) this.revealFogAround(idx, 2.3);
+            }
+          } else if (ev.type === 'echo_bump') {
+            this.echoBumpAnim = { dx: this.engine.DX[ev.dir], dy: this.engine.DY[ev.dir], startTime: now, duration: 95 };
+          } else if (ev.type === 'feather_save') {
+            this.spawnParticles(ev.tile, pal.I, 10);
+          } else if (ev.type === 'wait') {
+            this.spawnRipple(ev.tile, pal.g, this.tileSize * 1.1);
           } else if (ev.type === 'key') {
             const kc = [pal.g, pal.T, pal.R][ev.keyId];
             this.spawnParticles(ev.tile, kc, 12);
@@ -1534,6 +1790,10 @@
             this.spawnRipple(ev.tile, col, this.tileSize * 1.25);
             this.spawnParticles(ev.tile, col, 10);
             this.triggerShake(1, 95);
+            const openT = ev.phase === 1 ? T.PHASE_A : T.PHASE_B;
+            const targets = [];
+            for (let i = 0; i < this.level.grid.length; i++) if (this.level.grid[i] === openT) targets.push(i);
+            this.spawnCausalPulses(ev.tile, targets, col);
           } else if (ev.type === 'portal') {
             const col = ev.portalType === T.PORTAL_A ? pal.V : pal.E;
             this.spawnRipple(ev.from, col, this.tileSize * 1.1);
@@ -1552,6 +1812,11 @@
             this.spawnParticles(ev.tile, pal.g, 14);
             this.spawnRipple(ev.tile, pal.O, this.tileSize * 1.4);
             this.triggerShake(1, 90);
+            if (ev.allLit) {
+              const tg = [];
+              for (let i = 0; i < this.level.grid.length; i++) if (this.level.grid[i] === T.TORCH_GATE) tg.push(i);
+              this.spawnCausalPulses(ev.tile, tg, pal.G);
+            }
           } else if (ev.type === 'lantern') {
             if (!this.litLanterns.has(ev.tile)) {
               this.litLanterns.add(ev.tile);
@@ -1563,11 +1828,16 @@
             const tIdx = ev.tile !== undefined ? ev.tile : state.p;
             this.spawnParticles(tIdx, pal.L, 10);
             this.spawnRipple(tIdx, pal.E, this.tileSize * 1.15);
-            if (ev.type === 'plates_open') this.triggerShake(2, 115);
+            if (ev.type === 'plates_open') {
+              this.triggerShake(2, 115);
+              const pg = [];
+              for (let i = 0; i < this.level.grid.length; i++) if (this.level.grid[i] === T.PLATE_GATE) pg.push(i);
+              this.spawnCausalPulses(tIdx, pg, pal.L);
+            }
           } else if (ev.type === 'win') {
             this.winFlash = 1;
             this.spawnRipple(ev.tile, pal.g, this.tileSize * 1.8);
-            this.spawnParticles(ev.tile, pal.G, 18);
+            this.spawnParticles(ev.tile, pal.G, 24);
           }
         }
       }
@@ -1693,7 +1963,7 @@
 
     draw(now, dt) {
       const ctx = this.ctx;
-      const pair = this._ensureThemeAtlas(this.themeName);
+      const pair = this._ensureThemeAtlas(this.themeName, this.biomeId);
       const litAtlas = pair.lit;
       const dimAtlas = pair.dim;
       const litPal = litAtlas.palette;
@@ -1723,9 +1993,9 @@
       const st = this.state;
       const T = this.T;
 
-      const platesOpen = this.engine.allPlatesCovered(this.level, st.blocks);
+      const platesOpen = this.engine.allPlatesCovered(this.level, st.blocks, st.echo);
       const torchesOpen = this.engine.allTorchesLit(this.level, st.torchMask);
-      const plateCov = this.level.plates.filter((pl) => st.blocks.includes(pl)).length;
+      const plateCov = this.level.plates.filter((pl) => st.blocks.includes(pl) || st.echo === pl).length;
       const plateTotal = Math.max(1, this.level.plates.length);
       let torchLitCount = 0;
       for (let i = 0; i < this.level.torches.length; i++) if (st.torchMask & (1 << i)) torchLitCount++;
@@ -1745,7 +2015,40 @@
         else visState[i] = 0;
       }
 
-      // Pass 1: Pure-Solid Pixel Tiles (Floors, Walls, Fog, and All 20 Static/Animated Pixel Mechanics!)
+      // Subtle pure-solid ambient torch embers & flame lantern sparks
+      this.ambientAcc += dt;
+      if (!this.workshopMode && this.ambientAcc >= 0.28 && this.particles.length < 28) {
+        this.ambientAcc = 0;
+        for (let i = 0; i < this.level.torches.length; i++) {
+          if ((st.torchMask & (1 << i)) !== 0) {
+            const ti = this.level.torches[i];
+            if (visState[ti] === 2 && Math.random() < 0.45) {
+              const c = this.tileCenter(ti);
+              this.particles.push({
+                x: c.x + (Math.random() - 0.5) * ts * 0.24,
+                y: c.y - ts * 0.14,
+                vx: (Math.random() - 0.5) * 14 * this.dpr,
+                vy: -(24 + Math.random() * 20) * this.dpr,
+                color: Math.random() < 0.5 ? litPal.G : litPal.O,
+                life: 0, maxLife: 0.42
+              });
+            }
+          }
+        }
+        if (st.flame && Math.random() < 0.55) {
+          const c = this.tileCenter(st.p);
+          this.particles.push({
+            x: c.x + (Math.random() - 0.5) * ts * 0.2,
+            y: c.y - ts * 0.18,
+            vx: (Math.random() - 0.5) * 12 * this.dpr,
+            vy: -(26 + Math.random() * 18) * this.dpr,
+            color: litPal.O,
+            life: 0, maxLife: 0.36
+          });
+        }
+      }
+
+      // Pass 1: Pure-Solid Pixel Tiles (6-Tier Biomes, Floors, Walls, Fog, and All Mechanics!)
       for (let y = 0; y < h; y++) {
         for (let x = 0; x < w; x++) {
           const idx = y * w + x;
@@ -1774,7 +2077,10 @@
           const floorKey = ((x + y) & 1) === 0 ? `floor_a${fv}` : `floor_b${fv}`;
           ctx.drawImage(sp[floorKey], px, py, ts, ts);
 
-          if (t === T.ICE) ctx.drawImage(sp.ice, px, py, ts, ts);
+          if (t === T.ICE) {
+            const melted = !this.workshopMode && this.engine.isIceMelted(st.melted, idx);
+            ctx.drawImage(melted ? sp.ice_melted : sp.ice, px, py, ts, ts);
+          }
 
           if (this.showTrail && !this.workshopMode && this.visited.has(idx) && t !== T.EXIT && t !== T.START) {
             ctx.fillStyle = pal.g;
@@ -1783,13 +2089,21 @@
 
           if (t === T.START) ctx.drawImage(sp.start, px, py, ts, ts);
           else if (t === T.EXIT) ctx.drawImage(sp[`exit_${anim2}`], px, py, ts, ts);
-          else if (t === T.CRUMBLE) {
+          else if (t === T.ECHO_START && this.workshopMode) ctx.drawImage(sp.echo_0, px, py, ts, ts);
+          else if (t === T.RELIC) {
+            if (this.workshopMode || !st.relic) {
+              const bobPx = anim2 === 1 ? -ps : 0;
+              ctx.drawImage(sp[`relic_${animFast}`], px, py + bobPx, ts, ts);
+            }
+          } else if (t === T.CRUMBLE) {
+            const filled = !this.workshopMode && this.engine.isCrumbleFilled(this.level, st.filledMask, idx);
             const broken = !this.workshopMode && this.engine.isCrumbleCollapsed(this.level, st.crumbleMask, idx);
-            ctx.drawImage(broken ? sp.crumble_broken : sp.crumble_intact, px, py, ts, ts);
+            ctx.drawImage(filled ? sp.crumble_filled : broken ? sp.crumble_broken : sp.crumble_intact, px, py, ts, ts);
           } else if (t === T.SPRING) ctx.drawImage(sp[`spring_${anim2}`], px, py, ts, ts);
-          else if (t === T.PLATE) ctx.drawImage(st.blocks.includes(idx) ? sp.plate_down : sp.plate_up, px, py, ts, ts);
+          else if (t === T.PLATE) ctx.drawImage((st.blocks.includes(idx) || st.echo === idx) ? sp.plate_down : sp.plate_up, px, py, ts, ts);
           else if (t >= T.ONEWAY_U && t <= T.ONEWAY_L) {
-            ctx.drawImage(sp[`conv_${t - T.ONEWAY_U}_${animConv}`], px, py, ts, ts);
+            const effDir = this.workshopMode ? (t - T.ONEWAY_U) : this.engine.effectiveOneWayDir(this.level, t, st.phase);
+            ctx.drawImage(sp[`conv_${effDir}_${animConv}`], px, py, ts, ts);
           } else if (t === T.PORTAL_A || t === T.PORTAL_B) {
             ctx.drawImage(sp[`portal_${t === T.PORTAL_A ? 'a' : 'b'}_${anim2}`], px, py, ts, ts);
           } else if (t === T.SWITCH) {
@@ -1844,7 +2158,35 @@
         ctx.drawImage(grid[bIdx] === T.PLATE ? atlas.sprites.crate_locked : atlas.sprites.crate_normal, drawX, drawY, ts, ts);
       }
 
-      // Pass 3: Hand-Pixeled Explorer Holding Brass Lantern (Left/Right crisp matrix mirror!)
+      // Pass 2.5: Mirror Twin / Spectral Echo Statue
+      if (!this.workshopMode && st.echo >= 0 && visState[st.echo] !== 0) {
+        const echoAtlas = visState[st.echo] === 2 ? litAtlas : dimAtlas;
+        let ePos;
+        if (this.echoAnim) {
+          const ep = Math.max(0, (now - this.echoAnim.startTime) / this.echoAnim.duration);
+          if (ep >= 1) {
+            this.echoAnim = null;
+            ePos = this.tileCenter(st.echo);
+          } else {
+            ePos = this._interp(this.echoAnim.path, ep);
+          }
+        } else {
+          ePos = this.tileCenter(st.echo);
+        }
+        if (this.echoBumpAnim) {
+          const ebp = Math.max(0, (now - this.echoBumpAnim.startTime) / this.echoBumpAnim.duration);
+          if (ebp >= 1) this.echoBumpAnim = null;
+          else {
+            const k = Math.sin(ebp * Math.PI) * ts * 0.12;
+            ePos.x += this.echoBumpAnim.dx * k;
+            ePos.y += this.echoBumpAnim.dy * k;
+          }
+        }
+        const echoKey = this.echoFacing < 0 ? `echo_${animFast}_l` : `echo_${animFast}`;
+        ctx.drawImage(echoAtlas.sprites[echoKey], Math.round(ePos.x + shakeX - ts * 0.5), Math.round(ePos.y + shakeY - ts * 0.5), ts, ts);
+      }
+
+      // Pass 3: Hand-Pixeled Explorer Holding Brass / Blazing Flame Lantern
       if (!this.workshopMode || st.p >= 0) {
         let pPos, hopPx = 0;
         if (this.playerAnim) {
@@ -1870,11 +2212,47 @@
         }
         const exX = Math.round(pPos.x + shakeX - ts * 0.5);
         const exY = Math.round(pPos.y + shakeY - ts * 0.5 - hopPx);
-        const exKey = this.facing < 0 ? `explorer_${animFast}_l` : `explorer_${animFast}`;
+        const baseEx = st.flame ? 'explorer_flame' : 'explorer';
+        const exKey = this.facing < 0 ? `${baseEx}_${animFast}_l` : `${baseEx}_${animFast}`;
         ctx.drawImage(litAtlas.sprites[exKey], exX, exY, ts, ts);
       }
 
-      // Pass 4: Pure-Solid Pixel-Perfect Square Burst Ripples & Pixel Sparks (Zero ctx.arc anti-aliasing!)
+      // Pass 4: Pure-Solid Victory Trail Pulse, Cross-Fog Causal Comets, Ripples & Sparks
+      if (this.winTrailAnim) {
+        const wp = (now - this.winTrailAnim.startTime) / this.winTrailAnim.duration;
+        if (wp >= 1) {
+          this.winTrailAnim = null;
+        } else {
+          const path = this.winTrailAnim.path;
+          const headIdx = Math.min(path.length - 1, Math.floor(wp * path.length));
+          const tailStart = Math.max(0, headIdx - 8);
+          for (let k = tailStart; k <= headIdx; k++) {
+            const c = this.tileCenter(path[k]);
+            const isHead = k === headIdx;
+            const sz = isHead ? ps * 4 : (k >= headIdx - 3 ? ps * 3 : ps * 2);
+            ctx.fillStyle = isHead ? litPal.G : litPal.g;
+            ctx.fillRect(Math.round(c.x + shakeX - sz * 0.5), Math.round(c.y + shakeY - sz * 0.5), sz, sz);
+          }
+        }
+      }
+
+      this.causalPulses = this.causalPulses.filter((cp) => now - cp.startTime < cp.duration);
+      for (const cp of this.causalPulses) {
+        if (now < cp.startTime) continue;
+        const t = Math.max(0, Math.min(1, (now - cp.startTime) / cp.duration));
+        const e = easeOutCubic(t);
+        const cx = cp.x0 + (cp.x1 - cp.x0) * e + shakeX;
+        const cy = cp.y0 + (cp.y1 - cp.y0) * e + shakeY;
+        const sz = ps * 3;
+        ctx.fillStyle = cp.color;
+        ctx.fillRect(Math.round(cx - sz * 0.5), Math.round(cy - sz * 0.5), sz, sz);
+        const tailT = Math.max(0, e - 0.1);
+        const tx = cp.x0 + (cp.x1 - cp.x0) * tailT + shakeX;
+        const ty = cp.y0 + (cp.y1 - cp.y0) * tailT + shakeY;
+        const tsz = ps * 2;
+        ctx.fillRect(Math.round(tx - tsz * 0.5), Math.round(ty - tsz * 0.5), tsz, tsz);
+      }
+
       this.ripples = this.ripples.filter((r) => now - r.startTime < r.duration);
       for (const r of this.ripples) {
         const rawT = Math.max(0, Math.min(1, (now - r.startTime) / r.duration));
@@ -1927,7 +2305,7 @@
 
     _getAtlas() {
       if (this.shared && this.shared._ensureThemeAtlas) {
-        return this.shared._ensureThemeAtlas(this.themeName).lit;
+        return this.shared._ensureThemeAtlas(this.themeName, 'base').lit;
       }
       const key = this.themeName === 'light' ? 'light' : 'dark';
       if (!this.atlases[key]) this.atlases[key] = buildAtlas(BASE_PALETTES[key]);

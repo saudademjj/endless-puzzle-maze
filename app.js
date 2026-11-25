@@ -5,18 +5,18 @@
   const Audio = new window.MazeAudio();
   const T = Engine.T;
 
-  const STORAGE_KEY = 'labyrinth_sanctum_v6';
-  const LEGACY_KEYS = ['labyrinth_sanctum_v5', 'labyrinth_sanctum_v4', 'labyrinth_sanctum_v3'];
+  const STORAGE_KEY = 'labyrinth_sanctum_v7';
+  const LEGACY_KEYS = ['labyrinth_sanctum_v6', 'labyrinth_sanctum_v5', 'labyrinth_sanctum_v4', 'labyrinth_sanctum_v3'];
 
   const STAR_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
 
   const MODE_META = [
-    { id: 'endless',  name: '无尽迷塔', tag: '序章与六阶深塔', sprite: 'exit_0',       desc: '十二重精巧序章引路，迈入无限随机生成的六阶逻辑深塔。' },
-    { id: 'blitz',    name: '极速连破', tag: '180 秒动态加时', sprite: 'spring_0',     desc: '限时连闯动态加时；12 秒内无撤回破关触发「疾行」额外奖励。' },
-    { id: 'ironman',  name: '铁人深渊', tag: '明棋精算步数极限', sprite: 'torch_lit_0', desc: '全局明棋敞开视野，禁止撤回与重来，严苛步数配额一命深入。' },
-    { id: 'daily',    name: '每日圣殿', tag: '每日三座定种试炼', sprite: 'portal_a_0', desc: '每日按日期生成三座主题迷局，角逐九星战绩并支持战报分享。' },
-    { id: 'custom',   name: '自由定制', tag: '随心搭配机关流派', sprite: 'switch_a',   desc: '自由选择棋盘尺寸、十重机关组合与世界种子，随时筑造专属迷宫。' },
-    { id: 'workshop', name: '迷宫工坊', tag: '像素绘制与分享码', sprite: 'crate_normal', desc: '使用 28 枚像素画笔亲手设计迷宫，检验通达并导出分享码。' }
+    { id: 'endless',  name: '无尽迷塔', tag: '序章、秘室与六阶深塔', sprite: 'exit_0',       desc: '十二重精巧序章引路，逢五层解锁手工圣殿秘室与可选星核，深入六阶生态深塔。' },
+    { id: 'blitz',    name: '极速连破', tag: '180 秒动态加时',       sprite: 'spring_0',     desc: '限时连闯动态加时；12 秒内无撤回破关触发「疾行」额外奖励。' },
+    { id: 'ironman',  name: '铁人深渊', tag: '明棋精算 · 圣殿祝福',   sprite: 'torch_lit_0',  desc: '全局明棋敞开视野，步数配额一命深入，每连破 2 层择一圣殿祝福构筑流派。' },
+    { id: 'daily',    name: '每日圣殿', tag: '每日三座定种试炼',     sprite: 'portal_a_0',   desc: '每日按日期生成三座主题迷局，角逐九星战绩并支持战报分享。' },
+    { id: 'custom',   name: '自由定制', tag: '六套流派与挑战链接',   sprite: 'switch_a',     desc: '自由组合尺寸、影偶共步与十一重机关，并一键生成可直达挑战链接。' },
+    { id: 'workshop', name: '迷宫工坊', tag: '30 枚像素画笔与分享',  sprite: 'crate_normal', desc: '30 枚像素画笔含影偶与星核，支持一键验通、亲自试玩与直达链接分享。' }
   ];
 
   const MODE_LABELS = {
@@ -29,14 +29,25 @@
   };
 
   const BADGE_DEFS = [
-    { id: 'first_clear',    name: '初试锋芒', sprite: 'key_0',         desc: '成功通关任意 1 座迷宫' },
-    { id: 'flawless_3',     name: '无瑕行者', sprite: 'lantern_lit_0', desc: '累计 3 次无撤回无重来破局' },
-    { id: 'prologue_done',  name: '序章破晓', sprite: 'exit_0',        desc: '通关主线圣殿序章第 12 层' },
-    { id: 'star_collector', name: '星辉满阶', sprite: 'solar_closed',  desc: '主线累计收集 24 颗星辉' },
-    { id: 'blitz_5',        name: '疾风连破', sprite: 'spring_0',      desc: '极速连破单局连破 5 关' },
-    { id: 'ironman_3',      name: '深渊行者', sprite: 'torch_lit_0',   desc: '铁人深渊单局突破 3 层' },
-    { id: 'daily_sweep',    name: '圣殿巡礼', sprite: 'portal_a_0',    desc: '单日完成全部 3 座每日圣殿' },
-    { id: 'architect',      name: '迷宫筑造师', sprite: 'crate_normal', desc: '在迷宫工坊成功验通自建关卡' }
+    { id: 'first_clear',    name: '初试锋芒',   sprite: 'key_0',         desc: '成功通关任意 1 座迷宫' },
+    { id: 'flawless_3',     name: '无瑕行者',   sprite: 'lantern_lit_0', desc: '累计 3 次无撤回无重来破局' },
+    { id: 'prologue_done',  name: '序章破晓',   sprite: 'exit_0',        desc: '通关主线圣殿序章第 12 层' },
+    { id: 'star_collector', name: '星辉满阶',   sprite: 'solar_closed',  desc: '主线累计收集 24 颗星辉' },
+    { id: 'relic_hunter',   name: '星核猎手',   sprite: 'relic_0',       desc: '累计收集 3 枚可选圣殿星核' },
+    { id: 'echo_master',    name: '影偶契约',   sprite: 'echo_0',        desc: '通关任意含影偶共步的关卡' },
+    { id: 'blitz_5',        name: '疾风连破',   sprite: 'spring_0',      desc: '极速连破单局连破 5 关' },
+    { id: 'ironman_3',      name: '深渊行者',   sprite: 'torch_lit_0',   desc: '铁人深渊单局突破 3 层' },
+    { id: 'daily_sweep',    name: '圣殿巡礼',   sprite: 'portal_a_0',    desc: '单日完成全部 3 座每日圣殿' },
+    { id: 'architect',      name: '迷宫筑造师', sprite: 'crate_normal',  desc: '在迷宫工坊成功验通自建关卡' }
+  ];
+
+  const BLESSING_POOL = [
+    { id: 'feather',   name: '轻羽步',   sprite: 'crumble_intact', desc: '每层首块裂木桥踏过后免于坍塌' },
+    { id: 'hourglass', name: '时光砂',   sprite: 'solar_closed',   desc: '每层可按 Space 原位调拍 1 次，翻转日月石门' },
+    { id: 'boots',     name: '疾风靴',   sprite: 'spring_0',       desc: '此后每层步数配额永久额外增加 3 步' },
+    { id: 'rewind',    name: '秘银怀表', sprite: 'portal_a_0',     desc: '立即获得 2 次破例撤回机会（本轮远征通用）' },
+    { id: 'flame',     name: '引火石',   sprite: 'torch_lit_0',    desc: '此后每层开局自带圣火附魔，可直接融化 1 格冰面' },
+    { id: 'magnet',    name: '寻钥罗盘', sprite: 'key_0',          desc: '此后每层若存在金钥匙，开局直接收入囊中' }
   ];
 
   const $ = (id) => document.getElementById(id);
@@ -92,6 +103,7 @@
     winTitle: $('winTitle'),
     winStamps: $('winStamps'),
     winSteps: $('winSteps'),
+    btnReplaySolution: $('btnReplaySolution'),
     btnNextFloor: $('btnNextFloor'),
     btnReplayFloor: $('btnReplayFloor'),
     runOverOverlay: $('runOverOverlay'),
@@ -119,11 +131,15 @@
     badgesSubtitle: $('badgesSubtitle'),
     badgesGrid: $('badgesGrid'),
     btnCloseBadges: $('btnCloseBadges'),
+    blessingModal: $('blessingModal'),
+    blessingSubtitle: $('blessingSubtitle'),
+    blessingGrid: $('blessingGrid'),
     badgeToast: $('badgeToast'),
     badgeToastIcon: $('badgeToastIcon'),
     badgeToastName: $('badgeToastName'),
     btnUndo: $('btnUndo'),
     btnReset: $('btnReset'),
+    btnWaitTurn: $('btnWaitTurn'),
 
     // Sidebar panels
     inventoryCard: $('inventoryCard'),
@@ -156,6 +172,7 @@
     ironmanBestReadout: $('ironmanBestReadout'),
     ironmanFloorVal: $('ironmanFloorVal'),
     ironmanBudgetVal: $('ironmanBudgetVal'),
+    ironmanBlessingsRow: $('ironmanBlessingsRow'),
     btnRestartIronman: $('btnRestartIronman'),
     btnGiveUpIronman: $('btnGiveUpIronman'),
 
@@ -178,9 +195,11 @@
     custSpring: $('custSpring'),
     custIce: $('custIce'),
     custParity: $('custParity'),
+    custEcho: $('custEcho'),
     custSeed: $('custSeed'),
     btnCustRandSeed: $('btnCustRandSeed'),
     btnGenCustom: $('btnGenCustom'),
+    btnCopyCustomLink: $('btnCopyCustomLink'),
 
     // Workshop
     wsTitleInput: $('wsTitleInput'),
@@ -192,6 +211,7 @@
     btnWsRandom: $('btnWsRandom'),
     btnWsClear: $('btnWsClear'),
     btnWsCopy: $('btnWsCopy'),
+    btnWsShareLink: $('btnWsShareLink'),
     btnWsImport: $('btnWsImport'),
     wsCodeInput: $('wsCodeInput'),
     wsStatus: $('wsStatus')
@@ -202,11 +222,23 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
+  function cloneState(st) {
+    return {
+      p: st.p, keys: st.keys, phase: st.phase, parity: st.parity,
+      crumbleMask: st.crumbleMask, filledMask: st.filledMask || 0,
+      torchMask: st.torchMask, flame: st.flame || 0,
+      melted: (st.melted || []).slice(),
+      echo: st.echo !== undefined ? st.echo : -1,
+      relic: st.relic || 0,
+      blocks: (st.blocks || []).slice()
+    };
+  }
+
   function loadSave() {
     const defaults = {
       seed: 'SANCTUM', floor: 1, highestCleared: 0,
-      stars: {}, bestSteps: {}, daily: {}, muted: false, theme: 'dark',
-      blitzBest: 0, ironmanBest: 0, flawlessCount: 0, totalClears: 0, badges: {}
+      stars: {}, bestSteps: {}, relics: {}, daily: {}, muted: false, theme: 'dark',
+      blitzBest: 0, ironmanBest: 0, flawlessCount: 0, totalClears: 0, echoClears: 0, badges: {}
     };
     try {
       let raw = localStorage.getItem(STORAGE_KEY);
@@ -225,7 +257,9 @@
         return Object.assign(defaults, parsed, {
           stars,
           bestSteps: parsed.bestSteps && typeof parsed.bestSteps === 'object' ? parsed.bestSteps : {},
-          badges: parsed.badges && typeof parsed.badges === 'object' ? parsed.badges : {}
+          relics: parsed.relics && typeof parsed.relics === 'object' ? parsed.relics : {},
+          badges: parsed.badges && typeof parsed.badges === 'object' ? parsed.badges : {},
+          echoClears: parsed.echoClears || 0
         });
       }
     } catch (_) {}
@@ -246,16 +280,23 @@
   let currentLevel = null;
   let state = null;
   let history = [];
+  let moveDirs = [];
+  let playerTrail = [];
+  let lastWinDirs = [];
+  let winInitialState = null;
   let won = false;
   let runOver = false;
   let isPaused = false;
   let isGenerating = false;
+  let isReplaying = false;
   let genTicket = 0;
   let lastCustomCfg = null;
   let activeCustomTierIndex = null;
   let lastMovePauseRepeat = false;
   let usedAssistThisFloor = false;
   let autoWalkTimer = null;
+  let replayTimer = null;
+  let winDelayTimer = null;
   let toastTimer = null;
 
   const blitz = {
@@ -266,7 +307,10 @@
   };
 
   const ironman = {
-    floor: 1, cleared: 0, totalSteps: 0, stepBudget: 20, seed: ''
+    floor: 1, cleared: 0, totalSteps: 0, stepBudget: 20, seed: '',
+    blessings: [], budgetBonus: 0, undoTokens: 0,
+    featherLeft: 0, waitLeft: 0, hasFlame: false, hasMagnet: false,
+    pendingBlessing: false
   };
 
   const dailyDate = todayDateString();
@@ -308,15 +352,18 @@
     { id: 'BLOCK', label: '木箱', tile: -1, sprite: 'crate_normal' },
     { id: 'PLATE', label: '地秤按钮', tile: T.PLATE, sprite: 'plate_up' },
     { id: 'PLATE_GATE', label: '齿轮铁门', tile: T.PLATE_GATE, sprite: 'plate_gate_closed' },
-    { id: 'LANTERN', label: '街灯柱', tile: T.LANTERN, sprite: 'lantern_lit_0' }
+    { id: 'LANTERN', label: '街灯柱', tile: T.LANTERN, sprite: 'lantern_lit_0' },
+    { id: 'ECHO_START', label: '影偶起点', tile: T.ECHO_START, sprite: 'echo_0' },
+    { id: 'RELIC', label: '圣殿星核', tile: T.RELIC, sprite: 'relic_0' }
   ];
 
   const CUSTOM_PRESETS = [
-    { label: '初探', size: 9,  keys: 1, blocks: 0, torches: 0, crumble: 0, phase: true,  oneway: false, portals: false, spring: false, ice: false, parity: false, tierIndex: 0 },
-    { label: '破境', size: 11, keys: 1, blocks: 0, torches: 0, crumble: 4, phase: false, oneway: true,  portals: false, spring: true,  ice: false, parity: false, tierIndex: 1 },
-    { label: '联动', size: 11, keys: 1, blocks: 0, torches: 2, crumble: 0, phase: true,  oneway: false, portals: false, spring: false, ice: true,  parity: false, tierIndex: 2 },
-    { label: '织阵', size: 13, keys: 2, blocks: 0, torches: 0, crumble: 4, phase: true,  oneway: false, portals: true,  spring: false, ice: false, parity: true,  tierIndex: 3 },
-    { label: '秘殿', size: 13, keys: 1, blocks: 1, torches: 2, crumble: 0, phase: true,  oneway: true,  portals: false, spring: true,  ice: true,  parity: false, tierIndex: 4 }
+    { label: '初探', size: 9,  keys: 1, blocks: 0, torches: 0, crumble: 0, phase: true,  oneway: false, portals: false, spring: false, ice: false, parity: false, echo: false, tierIndex: 0 },
+    { label: '破境', size: 11, keys: 1, blocks: 0, torches: 0, crumble: 4, phase: false, oneway: true,  portals: false, spring: true,  ice: false, parity: false, echo: false, tierIndex: 1 },
+    { label: '联动', size: 11, keys: 1, blocks: 0, torches: 2, crumble: 0, phase: true,  oneway: false, portals: false, spring: false, ice: true,  parity: false, echo: false, tierIndex: 2 },
+    { label: '织阵', size: 13, keys: 2, blocks: 0, torches: 0, crumble: 4, phase: true,  oneway: false, portals: true,  spring: false, ice: false, parity: true,  echo: false, tierIndex: 3 },
+    { label: '秘殿', size: 13, keys: 1, blocks: 1, torches: 2, crumble: 0, phase: true,  oneway: true,  portals: false, spring: true,  ice: true,  parity: false, echo: false, tierIndex: 4 },
+    { label: '影偶', size: 11, keys: 1, blocks: 0, torches: 1, crumble: 0, phase: true,  oneway: false, portals: false, spring: false, ice: false, parity: false, echo: true,  tierIndex: 3 }
   ];
 
   function randomSeedString() {
@@ -339,6 +386,14 @@
     let n = 0;
     for (const b of BADGE_DEFS) if (save.badges && save.badges[b.id]) n++;
     return n;
+  }
+
+  function buildChallengeUrl(levelObj, titleText) {
+    const code = Engine.encodeCustomLevel(levelObj, titleText);
+    const base = (window.location.origin && window.location.origin !== 'null')
+      ? `${window.location.origin}${window.location.pathname}`
+      : window.location.href.split('#')[0];
+    return `${base}#play=${encodeURIComponent(code)}`;
   }
 
   function showBadgeToast(def) {
@@ -368,6 +423,8 @@
     if ((save.flawlessCount || 0) >= 3) unlockBadge('flawless_3');
     if ((save.highestCleared || 0) >= 12) unlockBadge('prologue_done');
     if (totalStarsEarned() >= 24) unlockBadge('star_collector');
+    if (Object.keys(save.relics || {}).length >= 3) unlockBadge('relic_hunter');
+    if ((save.echoClears || 0) >= 1) unlockBadge('echo_master');
     if ((save.blitzBest || 0) >= 5) unlockBadge('blitz_5');
     if ((save.ironmanBest || 0) >= 3) unlockBadge('ironman_3');
     const todayRec = (save.daily && save.daily[dailyDate]) || {};
@@ -388,8 +445,8 @@
       for (const p of dailyPlans) if (rec[p.slot]) sum += rec[p.slot].stars || 0;
       return `今日 ${sum} / 9 星`;
     }
-    if (modeId === 'custom') return '5 套精选预设';
-    return '28 枚像素画笔';
+    if (modeId === 'custom') return '6 套精选预设';
+    return '30 枚像素画笔';
   }
 
   function renderPixelUiIcons() {
@@ -406,6 +463,7 @@
       }).join('');
     }
     renderModeCards();
+    renderIronmanBlessings();
   }
 
   function renderModeCards() {
@@ -448,16 +506,28 @@
   function renderAtlasModal() {
     const seed = save.seed || 'SANCTUM';
     const curF = save.floor || 1;
-    els.atlasSubtitle.textContent = `当前种子 ${seed} · 累计 ${totalStarsEarned()} 颗星辉 · 最高第 ${save.highestCleared || 0} 层`;
+    const isLight = save.theme === 'light';
+    const relicCnt = Object.keys(save.relics || {}).length;
+    els.atlasSubtitle.textContent = `当前种子 ${seed} · ${totalStarsEarned()} 星辉 · ${relicCnt} 枚星核 · 最高第 ${save.highestCleared || 0} 层`;
 
     const buildCell = (f, showName) => {
-      const stars = (save.stars && save.stars[`${seed}:${f}`]) || 0;
+      const key = `${seed}:${f}`;
+      const stars = (save.stars && save.stars[key]) || 0;
+      const hasRelic = !!(save.relics && save.relics[key]);
       const plan = Engine.getFloorPlan(f);
+      const isVault = f >= 15 && f % 5 === 0;
       const starHtml = [1, 2, 3].map((n) => `<span class="${n <= stars ? '' : 'off'}">${STAR_SVG}</span>`).join('');
       const cls = f === curF && mode === 'endless' ? 'current' : (stars > 0 ? 'cleared' : '');
-      const nameHtml = showName ? `<span class="atlas-name">${plan.title}</span>` : '';
+      const cellBg = cls === 'current'
+        ? (isLight ? '#c9820e' : '#f5b951')
+        : (cls === 'cleared' ? (isLight ? '#d2ece0' : '#102a21') : (isLight ? '#e4dac3' : '#1d2738'));
+      const relicHtml = hasRelic
+        ? `<img class="px-icon" width="12" height="12" alt="" src="${renderer.getSpriteIconDataUrl('relic_0', cellBg)}" />`
+        : '';
+      const shortTitle = isVault ? plan.title.replace('圣殿秘室 · ', '') : plan.title;
+      const nameHtml = (showName || isVault) ? `<span class="atlas-name">${shortTitle}</span>` : '';
       return `<button type="button" class="atlas-cell ${cls}" data-atlas-floor="${f}">
-        <span class="atlas-floor">第 ${f} 层</span>
+        <span class="atlas-floor-row"><span class="atlas-floor">第 ${f} 层</span>${relicHtml}</span>
         ${nameHtml}
         <span class="atlas-stars">${starHtml}</span>
       </button>`;
@@ -467,7 +537,7 @@
     for (let f = 1; f <= 12; f++) pHtml += buildCell(f, true);
     els.atlasPrologueGrid.innerHTML = pHtml;
 
-    const maxDeep = Math.max(24, (save.highestCleared || 0) + 6);
+    const maxDeep = Math.max(40, (save.highestCleared || 0) + 6);
     let dHtml = '';
     for (let f = 13; f <= maxDeep; f++) dHtml += buildCell(f, false);
     els.atlasDeepGrid.innerHTML = dHtml;
@@ -500,6 +570,74 @@
   function openBadgesModal() {
     renderBadgesModal();
     els.badgesModal.classList.remove('hidden');
+  }
+
+  // ==================== IRONMAN BLESSING DRAFT ====================
+  function renderIronmanBlessings() {
+    if (!els.ironmanBlessingsRow) return;
+    if (!ironman.blessings.length) {
+      els.ironmanBlessingsRow.classList.add('hidden');
+      els.ironmanBlessingsRow.innerHTML = '';
+      return;
+    }
+    const isLight = save.theme === 'light';
+    const chipBg = isLight ? '#eeddb8' : '#2b2213';
+    const counts = {};
+    for (const id of ironman.blessings) counts[id] = (counts[id] || 0) + 1;
+    els.ironmanBlessingsRow.innerHTML = Object.keys(counts).map((id) => {
+      const def = BLESSING_POOL.find((b) => b.id === id);
+      if (!def) return '';
+      const url = renderer.getSpriteIconDataUrl(def.sprite, chipBg);
+      const cntTxt = counts[id] > 1 ? ` ×${counts[id]}` : '';
+      return `<span class="blessing-chip"><img class="px-icon" width="14" height="14" alt="" src="${url}" /><span>${def.name}${cntTxt}</span></span>`;
+    }).join('');
+    els.ironmanBlessingsRow.classList.remove('hidden');
+  }
+
+  function openBlessingDraft() {
+    const isLight = save.theme === 'light';
+    const boxBg = isLight ? '#e6decb' : '#0a0e15';
+    const unowned = BLESSING_POOL.filter((b) => !ironman.blessings.includes(b.id));
+    const pool = unowned.slice();
+    const repeatable = BLESSING_POOL.filter((b) => b.id === 'boots' || b.id === 'rewind');
+    while (pool.length < 3) {
+      for (const r of repeatable) {
+        if (!pool.includes(r) && pool.length < 3) pool.push(r);
+      }
+      if (pool.length < 3) pool.push(BLESSING_POOL[pool.length]);
+    }
+    // Fisher-Yates shuffle
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+    }
+    const choices = pool.slice(0, 3);
+    els.blessingSubtitle.textContent = `已突破深渊第 ${ironman.cleared} 层 · 择一赐福携入第 ${ironman.floor + 1} 层`;
+    els.blessingGrid.innerHTML = choices.map((b) => {
+      const url = renderer.getSpriteIconDataUrl(b.sprite, boxBg);
+      return `<button type="button" class="blessing-card" data-blessing-id="${b.id}">
+        <div class="blessing-icon-box"><img class="px-icon" width="32" height="32" alt="" src="${url}" /></div>
+        <span class="blessing-name">${b.name}</span>
+        <span class="blessing-desc">${b.desc}</span>
+      </button>`;
+    }).join('');
+    els.blessingModal.classList.remove('hidden');
+  }
+
+  function applyIronmanBlessing(id) {
+    const def = BLESSING_POOL.find((b) => b.id === id);
+    if (!def) return;
+    ironman.blessings.push(id);
+    if (id === 'boots') ironman.budgetBonus += 3;
+    else if (id === 'rewind') ironman.undoTokens += 2;
+    else if (id === 'flame') ironman.hasFlame = true;
+    else if (id === 'magnet') ironman.hasMagnet = true;
+    ironman.pendingBlessing = false;
+    Audio.blessing();
+    els.blessingModal.classList.add('hidden');
+    renderIronmanBlessings();
+    ironman.floor += 1;
+    loadIronmanFloor();
   }
 
   function applyTheme(t) {
@@ -549,15 +687,22 @@
   }
 
   function cancelAutoWalk() {
-    if (autoWalkTimer) {
-      clearTimeout(autoWalkTimer);
-      autoWalkTimer = null;
-    }
+    if (autoWalkTimer) { clearTimeout(autoWalkTimer); autoWalkTimer = null; }
+  }
+
+  function cancelReplay() {
+    if (replayTimer) { clearTimeout(replayTimer); replayTimer = null; }
+    isReplaying = false;
+  }
+
+  function clearWinDelay() {
+    if (winDelayTimer) { clearTimeout(winDelayTimer); winDelayTimer = null; }
   }
 
   function setPaused(paused) {
     if (screen !== 'game' || runOver) return;
     cancelAutoWalk();
+    cancelReplay();
     isPaused = !!paused;
     els.pauseModeLabel.textContent = MODE_LABELS[mode] || '无尽迷塔';
     els.pauseOverlay.classList.toggle('show', isPaused);
@@ -566,6 +711,8 @@
 
   function showTitleScreen() {
     cancelAutoWalk();
+    cancelReplay();
+    clearWinDelay();
     stopBlitzTimer();
     clearBlitzTimers();
     genTicket++;
@@ -577,6 +724,7 @@
     els.winOverlay.classList.remove('show');
     els.runOverOverlay.classList.remove('show');
     els.pauseOverlay.classList.remove('show');
+    els.blessingModal.classList.add('hidden');
     els.screenGame.classList.add('hidden');
     els.screenTitle.classList.remove('hidden');
     renderer.stop();
@@ -587,6 +735,8 @@
 
   function enterGameMode(targetMode) {
     cancelAutoWalk();
+    cancelReplay();
+    clearWinDelay();
     Audio.startRun();
     diorama.stop();
     screen = 'game';
@@ -596,6 +746,7 @@
     els.winOverlay.classList.remove('show');
     els.atlasModal.classList.add('hidden');
     els.badgesModal.classList.add('hidden');
+    els.blessingModal.classList.add('hidden');
     els.screenTitle.classList.add('hidden');
     els.screenGame.classList.remove('hidden');
     renderer.start();
@@ -605,32 +756,46 @@
 
   function loadLevelObject(lvl) {
     cancelAutoWalk();
+    cancelReplay();
+    clearWinDelay();
     currentLevel = lvl;
     state = Engine.initialState(lvl);
     history = [];
+    moveDirs = [];
     won = false;
     runOver = false;
     usedAssistThisFloor = false;
     lastMovePauseRepeat = false;
     els.winOverlay.classList.remove('show');
     els.runOverOverlay.classList.remove('show');
+    els.blessingModal.classList.add('hidden');
     renderer.workshopMode = false;
     syncFogEffective();
-    renderer.setLevel(lvl, state);
+    Audio.setBiome(lvl.tier ? lvl.tier.id : 'novice');
+
     if (mode === 'ironman') {
-      // Open-board strategic budget: crisp par + 25% (min +4) — pure calculation, zero blind-fog RNG!
       const par = Math.max(8, lvl.parSteps || 12);
-      ironman.stepBudget = par + Math.max(4, Math.ceil(par * 0.25));
+      ironman.stepBudget = par + Math.max(4, Math.ceil(par * 0.25)) + ironman.budgetBonus;
+      ironman.featherLeft = ironman.blessings.includes('feather') ? 1 : 0;
+      ironman.waitLeft = ironman.blessings.includes('hourglass') ? 1 : 0;
+      if (ironman.hasFlame) state.flame = 1;
+      if (ironman.hasMagnet && lvl.grid.includes(T.KEY_0)) state.keys |= 1;
     }
     if (mode === 'blitz') {
       blitz.stageStartTs = performance.now();
       blitz.stageClean = true;
     }
+
+    winInitialState = cloneState(state);
+    playerTrail = [state.p];
+    renderer.setLevel(lvl, state);
     updateHud();
   }
 
   function runAsyncLevelGeneration(options, onLoaded) {
     cancelAutoWalk();
+    cancelReplay();
+    clearWinDelay();
     const ticket = ++genTicket;
     isGenerating = true;
     Engine.generateLevelAsync(options, {
@@ -754,7 +919,7 @@
     updateBlitzHud();
   }
 
-  // ==================== MODE 3: IRONMAN ABYSS (OPEN-BOARD STRATEGIC GAUNTLET) ====================
+  // ==================== MODE 3: IRONMAN ABYSS (OPEN-BOARD + BLESSINGS) ====================
   function getIronmanConfig(floor) {
     if (floor === 1) return { size: 9, tierIndex: 1, keys: 1, phase: true, crumble: 3, lantern: 0 };
     if (floor === 2) return { size: 9, tierIndex: 2, keys: 1, spring: true, portals: true, lantern: 0 };
@@ -766,13 +931,19 @@
       keys: 2, phase: true,
       portals: floor % 2 === 1, parity: floor % 2 === 0,
       ice: true, spring: true,
-      blocks: floor >= 6 ? 1 : 0, lantern: 0
+      blocks: floor >= 6 ? 1 : 0,
+      echo: floor >= 5 && floor % 3 === 2,
+      lantern: 0
     };
   }
 
   function hasAnyLegalMove(lvl, st) {
+    const moveOpts = (mode === 'ironman' && ironman.featherLeft > 0) ? { keepCrumble: true } : null;
     for (let d = 0; d < 4; d++) {
-      if (Engine.stepState(lvl, st, d, false)) return true;
+      if (Engine.stepState(lvl, st, d, false, moveOpts)) return true;
+    }
+    if (mode === 'ironman' && ironman.waitLeft > 0 && lvl.hasParity) {
+      if (Engine.stepState(lvl, st, -1, false, moveOpts)) return true;
     }
     return false;
   }
@@ -792,16 +963,27 @@
     ironman.totalSteps = 0;
     ironman.stepBudget = 20;
     ironman.seed = `ABYSS-${Math.floor(1000 + Math.random() * 9000)}`;
+    ironman.blessings = [];
+    ironman.budgetBonus = 0;
+    ironman.undoTokens = 0;
+    ironman.featherLeft = 0;
+    ironman.waitLeft = 0;
+    ironman.hasFlame = false;
+    ironman.hasMagnet = false;
+    ironman.pendingBlessing = false;
     runOver = false;
     won = false;
     isPaused = false;
     els.pauseOverlay.classList.remove('show');
     els.runOverOverlay.classList.remove('show');
+    els.blessingModal.classList.add('hidden');
+    renderIronmanBlessings();
     loadIronmanFloor();
   }
 
   function onIronmanFailed(reasonTitle) {
     cancelAutoWalk();
+    cancelReplay();
     runOver = true;
     if (ironman.cleared > (save.ironmanBest || 0)) {
       save.ironmanBest = ironman.cleared;
@@ -871,6 +1053,7 @@
       spring: els.custSpring.checked,
       ice: els.custIce.checked,
       parity: els.custParity.checked,
+      echo: els.custEcho ? els.custEcho.checked : false,
       lantern: size >= 11 ? 1 : 0
     };
   }
@@ -901,6 +1084,12 @@
       const sp = state.phase === 1 ? 'phase_a_closed' : 'phase_b_closed';
       groups.push(`<span class="ws-group"><img class="px-icon" width="16" height="16" alt="" src="${renderer.getSpriteIconDataUrl(sp, bgHex)}" /></span>`);
     }
+    if (state.flame) {
+      groups.push(`<span class="ws-group"><img class="px-icon" width="15" height="15" alt="" src="${renderer.getSpriteIconDataUrl('explorer_flame_0', bgHex)}" /></span>`);
+    }
+    if (currentLevel.initEcho >= 0) {
+      groups.push(`<span class="ws-group"><img class="px-icon" width="15" height="15" alt="" src="${renderer.getSpriteIconDataUrl('echo_0', bgHex)}" /></span>`);
+    }
     if (currentLevel.torches && currentLevel.torches.length > 0) {
       let lit = 0;
       for (let i = 0; i < currentLevel.torches.length; i++) if (state.torchMask & (1 << i)) lit++;
@@ -912,13 +1101,17 @@
       groups.push(`<span class="ws-group">${icons}</span>`);
     }
     if (currentLevel.plates && currentLevel.plates.length > 0) {
-      const cov = currentLevel.plates.filter((pl) => state.blocks.includes(pl)).length;
+      const cov = currentLevel.plates.filter((pl) => state.blocks.includes(pl) || state.echo === pl).length;
       let icons = '';
       for (let i = 0; i < currentLevel.plates.length; i++) {
         const sp = i < cov ? 'plate_down' : 'plate_up';
         icons += `<img class="px-icon" width="14" height="14" alt="" src="${renderer.getSpriteIconDataUrl(sp, bgHex)}" />`;
       }
       groups.push(`<span class="ws-group">${icons}</span>`);
+    }
+    if (currentLevel.relicTile >= 0) {
+      const url = renderer.getSpriteIconDataUrl('relic_0', bgHex, !state.relic);
+      groups.push(`<span class="ws-group"><img class="px-icon" width="15" height="15" alt="" src="${url}" /></span>`);
     }
 
     if (!groups.length) {
@@ -952,9 +1145,23 @@
 
     els.blitzTimerPill.classList.toggle('hidden', mode !== 'blitz');
     els.ironmanLeftPill.classList.toggle('hidden', mode !== 'ironman');
-    const lockControls = (mode === 'ironman') || (mode === 'workshop' && wsEditing);
-    els.btnUndo.disabled = lockControls;
-    els.btnReset.disabled = lockControls;
+    const isWsEdit = mode === 'workshop' && wsEditing;
+    if (mode === 'ironman') {
+      const canRewind = ironman.undoTokens > 0 && history.length > 0 && !won && !runOver;
+      els.btnUndo.disabled = !canRewind;
+      const undoSpan = els.btnUndo.querySelector('span');
+      if (undoSpan) undoSpan.textContent = ironman.undoTokens > 0 ? `怀表撤回 (${ironman.undoTokens})` : '撤回 (Z)';
+      els.btnReset.disabled = true;
+      const showWait = ironman.waitLeft > 0 && !won && !runOver;
+      els.btnWaitTurn.classList.toggle('hidden', !showWait);
+      if (showWait) els.btnWaitTurn.textContent = `调拍 (${ironman.waitLeft}) [Space]`;
+    } else {
+      els.btnUndo.disabled = isWsEdit;
+      const undoSpan = els.btnUndo.querySelector('span');
+      if (undoSpan) undoSpan.textContent = '撤回 (Z)';
+      els.btnReset.disabled = isWsEdit;
+      els.btnWaitTurn.classList.add('hidden');
+    }
 
     if (mode === 'blitz') {
       updateBlitzHud();
@@ -964,6 +1171,7 @@
       els.ironmanFloorVal.textContent = `第 ${ironman.floor} 层`;
       els.ironmanBudgetVal.textContent = `${left} 步`;
       els.ironmanBestReadout.textContent = `纪录 ${save.ironmanBest || 0} 层`;
+      renderIronmanBlessings();
     }
 
     const isLight = save.theme === 'light';
@@ -998,6 +1206,7 @@
   // Explored safe-corridor click-to-walk (NEVER crosses unexplored fog or active mechanics!)
   function findSafeExploredPath(targetIdx) {
     if (!currentLevel || !state || targetIdx === state.p) return null;
+    if (state.echo >= 0) return null; // Disable auto-walk on Echo Twin floors for precision
     const w = currentLevel.w, h = currentLevel.h, grid = currentLevel.grid;
     const isVisibleOrExplored = (idx) => !renderer.fogEnabled || renderer.exploredFog.has(idx) || renderer.isTileLitNow(idx);
     if (!isVisibleOrExplored(targetIdx)) return null;
@@ -1044,7 +1253,7 @@
     if (!dirs || !dirs.length) return;
     let idx = 0;
     const stepNext = () => {
-      if (idx >= dirs.length || screen !== 'game' || isPaused || won || runOver || isGenerating) {
+      if (idx >= dirs.length || screen !== 'game' || isPaused || won || runOver || isGenerating || isReplaying) {
         autoWalkTimer = null;
         return;
       }
@@ -1058,44 +1267,78 @@
     stepNext();
   }
 
+  function playMoveSfx(events) {
+    let playedSpecial = false;
+    let sawEcho = false;
+    for (const ev of events) {
+      if (ev.type === 'win') { Audio.win(); playedSpecial = true; }
+      else if (ev.type === 'relic') { Audio.relic(); playedSpecial = true; }
+      else if (ev.type === 'bridge_fill') { Audio.bridgeFill(); playedSpecial = true; }
+      else if (ev.type === 'melt_ice') { Audio.meltIce(); playedSpecial = true; }
+      else if (ev.type === 'key') { Audio.key(); playedSpecial = true; }
+      else if (ev.type === 'switch') { Audio.phaseSwitch(ev.phase); playedSpecial = true; }
+      else if (ev.type === 'portal') { Audio.portal(); playedSpecial = true; }
+      else if (ev.type === 'spring') { Audio.spring(); playedSpecial = true; }
+      else if (ev.type === 'torch' || ev.type === 'flame_charge') { Audio.torch(); playedSpecial = true; }
+      else if (ev.type === 'lantern' || ev.type === 'feather_save') { Audio.lantern(); playedSpecial = true; }
+      else if (ev.type === 'crumble') { Audio.crumble(); playedSpecial = true; }
+      else if (ev.type === 'plate_seat' || ev.type === 'plates_open') { Audio.plateSeat(); playedSpecial = true; }
+      else if (ev.type === 'push') { Audio.push(); playedSpecial = true; }
+      else if (ev.type === 'ice') { Audio.ice(); playedSpecial = true; }
+      else if (ev.type === 'wait') { Audio.phaseSwitch(state.parity); playedSpecial = true; }
+      else if (ev.type === 'echo_move') { sawEcho = true; }
+    }
+    if (!playedSpecial) {
+      if (sawEcho) Audio.echoStep();
+      else Audio.step();
+    }
+  }
+
   function attemptMove(dir, isKeyRepeat) {
-    if (screen !== 'game' || isPaused || isGenerating || !currentLevel || !state || won || runOver) return false;
+    if (screen !== 'game' || isPaused || isGenerating || isReplaying || !currentLevel || !state || won || runOver) return false;
     if (mode === 'workshop' && wsEditing) return false;
+    if (dir === -1 && !(mode === 'ironman' && ironman.waitLeft > 0)) return false;
     if (isKeyRepeat && lastMovePauseRepeat) return false;
 
-    const res = Engine.stepState(currentLevel, state, dir, true);
+    const moveOpts = (mode === 'ironman' && ironman.featherLeft > 0) ? { keepCrumble: true } : null;
+    const res = Engine.stepState(currentLevel, state, dir, true, moveOpts);
     if (!res) {
       lastMovePauseRepeat = true;
       if (isKeyRepeat) return false;
       Audio.bump();
-      renderer.triggerBump(dir);
+      if (dir >= 0) renderer.triggerBump(dir);
       return false;
     }
 
-    history.push(state);
+    history.push({
+      state,
+      featherLeft: ironman.featherLeft,
+      waitLeft: ironman.waitLeft,
+      trailLen: playerTrail.length
+    });
+    moveDirs.push(dir);
     state = res.state;
+    if (res.playerPath && res.playerPath.length > 1) {
+      for (let i = 1; i < res.playerPath.length; i++) playerTrail.push(res.playerPath[i]);
+    } else if (playerTrail[playerTrail.length - 1] !== state.p) {
+      playerTrail.push(state.p);
+    }
+
+    if (mode === 'ironman') {
+      for (const ev of res.events) {
+        if (ev.type === 'feather_save') ironman.featherLeft = Math.max(0, ironman.featherLeft - 1);
+        else if (ev.type === 'wait') ironman.waitLeft = Math.max(0, ironman.waitLeft - 1);
+      }
+    }
+
     renderer.updateState(state, res);
     updateHud();
 
     const deg = countOpenWalkNeighbors(currentLevel, state.p);
     const landT = currentLevel.grid[state.p];
-    lastMovePauseRepeat = res.events.length > 0 || res.slid || res.jumped || deg >= 3 || (landT !== T.FLOOR && landT !== T.START);
+    lastMovePauseRepeat = dir === -1 || res.events.length > 0 || res.slid || res.jumped || deg >= 3 || (landT !== T.FLOOR && landT !== T.START);
 
-    let playedSpecial = false;
-    for (const ev of res.events) {
-      if (ev.type === 'win') { Audio.win(); playedSpecial = true; }
-      else if (ev.type === 'key') { Audio.key(); playedSpecial = true; }
-      else if (ev.type === 'switch') { Audio.phaseSwitch(ev.phase); playedSpecial = true; }
-      else if (ev.type === 'portal') { Audio.portal(); playedSpecial = true; }
-      else if (ev.type === 'spring') { Audio.spring(); playedSpecial = true; }
-      else if (ev.type === 'torch') { Audio.torch(); playedSpecial = true; }
-      else if (ev.type === 'lantern') { Audio.lantern(); playedSpecial = true; }
-      else if (ev.type === 'crumble') { Audio.crumble(); playedSpecial = true; }
-      else if (ev.type === 'plate_seat' || ev.type === 'plates_open') { Audio.plateSeat(); playedSpecial = true; }
-      else if (ev.type === 'push') { Audio.push(); playedSpecial = true; }
-      else if (ev.type === 'ice') { Audio.ice(); playedSpecial = true; }
-    }
-    if (!playedSpecial) Audio.step();
+    playMoveSfx(res.events);
 
     if (state.p === currentLevel.exit) {
       onVictory();
@@ -1106,16 +1349,62 @@
     return true;
   }
 
+  function replayLastSolution() {
+    if (!currentLevel || !winInitialState || !lastWinDirs.length) return;
+    cancelAutoWalk();
+    cancelReplay();
+    clearWinDelay();
+    els.winOverlay.classList.remove('show');
+    isReplaying = true;
+    won = false;
+    let rState = cloneState(winInitialState);
+    let rFeather = (mode === 'ironman' && ironman.blessings.includes('feather')) ? 1 : 0;
+    renderer.setLevel(currentLevel, rState, { preserveFog: true });
+
+    let idx = 0;
+    const stepReplay = () => {
+      if (!isReplaying || screen !== 'game') return;
+      if (idx >= lastWinDirs.length) {
+        isReplaying = false;
+        won = true;
+        replayTimer = setTimeout(() => {
+          replayTimer = null;
+          if (screen === 'game' && won) els.winOverlay.classList.add('show');
+        }, 320);
+        return;
+      }
+      const d = lastWinDirs[idx++];
+      const opts = rFeather > 0 ? { keepCrumble: true } : null;
+      const res = Engine.stepState(currentLevel, rState, d, true, opts);
+      if (!res) {
+        isReplaying = false;
+        won = true;
+        els.winOverlay.classList.add('show');
+        return;
+      }
+      rState = res.state;
+      for (const ev of res.events) if (ev.type === 'feather_save') rFeather = Math.max(0, rFeather - 1);
+      renderer.updateState(rState, res);
+      playMoveSfx(res.events);
+      replayTimer = setTimeout(stepReplay, 135);
+    };
+    replayTimer = setTimeout(stepReplay, 160);
+  }
+
   function onVictory() {
     cancelAutoWalk();
+    cancelReplay();
     won = true;
     const steps = history.length;
     const par = currentLevel.parSteps;
     const stars = Engine.computeStars(steps, par);
     const isFlawless = !usedAssistThisFloor;
+    const gotRelic = currentLevel.relicTile >= 0 && state.relic === 1;
+    lastWinDirs = moveDirs.slice();
 
     save.totalClears = (save.totalClears || 0) + 1;
     if (isFlawless) save.flawlessCount = (save.flawlessCount || 0) + 1;
+    if (currentLevel.initEcho >= 0) save.echoClears = (save.echoClears || 0) + 1;
 
     if (mode === 'blitz') {
       blitz.streak += 1;
@@ -1143,6 +1432,7 @@
 
     let isNewRecord = false;
     els.btnReplayFloor.classList.toggle('hidden', mode === 'ironman');
+    els.btnReplaySolution.classList.toggle('hidden', lastWinDirs.length === 0);
 
     if (mode === 'endless') {
       const key = `${save.seed}:${currentLevel.floor}`;
@@ -1152,6 +1442,10 @@
         save.bestSteps[key] = steps;
       }
       save.stars[key] = Math.max(save.stars[key] || 0, stars);
+      if (gotRelic) {
+        if (!save.relics) save.relics = {};
+        save.relics[key] = true;
+      }
       if (currentLevel.floor > (save.highestCleared || 0)) save.highestCleared = currentLevel.floor;
       writeSave(save);
       els.highestReadout.textContent = `最高第 ${save.highestCleared} 层`;
@@ -1160,9 +1454,14 @@
     } else if (mode === 'ironman') {
       ironman.cleared += 1;
       ironman.totalSteps += steps;
+      if (gotRelic) {
+        if (!save.relics) save.relics = {};
+        save.relics[`ironman:${ironman.seed}:${ironman.floor}`] = true;
+      }
       if (ironman.cleared > (save.ironmanBest || 0)) save.ironmanBest = ironman.cleared;
       writeSave(save);
-      els.btnNextFloor.textContent = `深入第 ${ironman.floor + 1} 层 →`;
+      ironman.pendingBlessing = (ironman.cleared % 2 === 0);
+      els.btnNextFloor.textContent = ironman.pendingBlessing ? '领取圣殿祝福 →' : `深入第 ${ironman.floor + 1} 层 →`;
       els.winTitle.textContent = `深渊第 ${ironman.floor} 层突破`;
     } else if (mode === 'daily') {
       if (!save.daily) save.daily = {};
@@ -1173,11 +1472,19 @@
         stars: Math.max(prev ? prev.stars : 0, stars),
         steps: prev ? Math.min(prev.steps, steps) : steps
       };
+      if (gotRelic) {
+        if (!save.relics) save.relics = {};
+        save.relics[`daily:${dailyDate}:${activeDailySlot}`] = true;
+      }
       writeSave(save);
       renderDailyPanel();
       els.btnNextFloor.textContent = activeDailySlot < 2 ? '下一座试炼 →' : '复制战绩';
       els.winTitle.textContent = '试炼达成';
     } else if (mode === 'custom') {
+      if (gotRelic) {
+        if (!save.relics) save.relics = {};
+        save.relics[`custom:${currentLevel.seed}`] = true;
+      }
       writeSave(save);
       els.btnNextFloor.textContent = '下一座迷宫 →';
       els.winTitle.textContent = '抵达出口';
@@ -1190,6 +1497,10 @@
     evaluateBadges();
 
     const stamps = [];
+    if (gotRelic) {
+      const relicBg = save.theme === 'light' ? '#eeddb8' : '#2b2213';
+      stamps.push(`<span class="win-stamp win-stamp-relic"><img class="px-icon" width="12" height="12" alt="" src="${renderer.getSpriteIconDataUrl('relic_0', relicBg)}" />鎏金冠星</span>`);
+    }
     if (isNewRecord) stamps.push('<span class="win-stamp win-stamp-gold">新纪录</span>');
     if (isFlawless && mode !== 'workshop') stamps.push('<span class="win-stamp">无瑕破局</span>');
     els.winStamps.innerHTML = stamps.join('');
@@ -1197,17 +1508,37 @@
 
     els.winStars.innerHTML = [1, 2, 3].map((n) => `<span class="${n <= stars ? 'star-on' : 'star-off'}">${STAR_SVG}</span>`).join('');
     els.winSteps.textContent = `本次 ${steps} 步`;
-    els.winOverlay.classList.add('show');
+
+    // V9.0 Victory Golden Trail Pulse before presenting victory card
+    renderer.triggerWinTrail(playerTrail);
+    clearWinDelay();
+    winDelayTimer = setTimeout(() => {
+      winDelayTimer = null;
+      if (screen === 'game' && won && !isReplaying) els.winOverlay.classList.add('show');
+    }, 420);
     updateHud();
   }
 
   function undoMove() {
     cancelAutoWalk();
+    cancelReplay();
+    clearWinDelay();
     if (screen !== 'game' || isPaused || isGenerating || runOver || !currentLevel || !history.length) return;
-    if (mode === 'ironman' || (mode === 'workshop' && wsEditing)) return;
+    if (mode === 'workshop' && wsEditing) return;
+    if (mode === 'ironman') {
+      if (won || ironman.undoTokens <= 0) return;
+      ironman.undoTokens -= 1;
+    }
     usedAssistThisFloor = true;
     if (mode === 'blitz') blitz.stageClean = false;
-    state = history.pop();
+    const prev = history.pop();
+    moveDirs.pop();
+    state = prev.state;
+    if (mode === 'ironman') {
+      ironman.featherLeft = prev.featherLeft;
+      ironman.waitLeft = prev.waitLeft;
+    }
+    if (typeof prev.trailLen === 'number') playerTrail.length = prev.trailLen;
     won = false;
     els.winOverlay.classList.remove('show');
     renderer.updateState(state, null);
@@ -1217,6 +1548,8 @@
 
   function resetLevel() {
     cancelAutoWalk();
+    cancelReplay();
+    clearWinDelay();
     if (screen !== 'game' || isPaused || isGenerating || runOver || !currentLevel) return;
     if (mode === 'ironman' || (mode === 'workshop' && wsEditing)) return;
     usedAssistThisFloor = true;
@@ -1226,7 +1559,9 @@
     els.winOverlay.classList.remove('show');
     state = Engine.initialState(currentLevel);
     history = [];
-    // V7.0: Preserve explored fog silhouette on same-floor reset!
+    moveDirs = [];
+    playerTrail = [state.p];
+    winInitialState = cloneState(state);
     renderer.setLevel(currentLevel, state, { preserveFog: true });
     Audio.undo();
     updateHud();
@@ -1279,7 +1614,7 @@
       subtitle: '', tip: '', tier: Engine.DIFFICULTY_TIERS[2], fogRadius: 3.4, parSteps: -1, solutionDirs: []
     });
     state = Engine.initialState(currentLevel);
-    history = []; won = false; runOver = false;
+    history = []; moveDirs = []; playerTrail = [state.p]; won = false; runOver = false;
     renderer.workshopMode = wsEditing;
     syncFogEffective();
     renderer.setLevel(currentLevel, state);
@@ -1301,8 +1636,10 @@
       return;
     }
     const bIdx = wsBlocks.indexOf(idx);
-    if (bIdx !== -1 && (td.tile === T.WALL || td.tile === T.START || td.tile === T.EXIT)) wsBlocks.splice(bIdx, 1);
-    if (td.tile === T.START || td.tile === T.EXIT) for (let i = 0; i < wsGrid.length; i++) if (wsGrid[i] === td.tile) wsGrid[i] = T.FLOOR;
+    if (bIdx !== -1 && (td.tile === T.WALL || td.tile === T.START || td.tile === T.EXIT || td.tile === T.ECHO_START)) wsBlocks.splice(bIdx, 1);
+    if (td.tile === T.START || td.tile === T.EXIT || td.tile === T.ECHO_START || td.tile === T.RELIC) {
+      for (let i = 0; i < wsGrid.length; i++) if (wsGrid[i] === td.tile) wsGrid[i] = T.FLOOR;
+    }
     if (td.tile === T.PORTAL_A || td.tile === T.PORTAL_B) {
       const ex = []; for (let i = 0; i < wsGrid.length; i++) if (wsGrid[i] === td.tile) ex.push(i);
       if (ex.length >= 2 && !ex.includes(idx)) wsGrid[ex[0]] = T.FLOOR;
@@ -1332,6 +1669,43 @@
     }
     els.wsStatus.textContent = '无法通达';
     return null;
+  }
+
+  function tryLaunchChallengeFromHash() {
+    const hash = window.location.hash || '';
+    if (!hash.startsWith('#play=')) return false;
+    let code = '';
+    try { code = decodeURIComponent(hash.slice(6)); } catch (_) { return false; }
+    const dec = Engine.decodeCustomLevel(code);
+    if (!dec) return false;
+    wsW = dec.w; wsH = dec.h; wsGrid = new Uint8Array(dec.grid); wsBlocks = dec.initBlocks.slice();
+    els.wsSize.value = String(wsW);
+    els.wsTitleInput.value = dec.title || '';
+    diorama.stop();
+    screen = 'game';
+    mode = 'workshop';
+    wsEditing = false;
+    els.screenTitle.classList.add('hidden');
+    els.screenGame.classList.remove('hidden');
+    els.tabEndless.classList.remove('active');
+    els.tabBlitz.classList.remove('active');
+    els.tabIronman.classList.remove('active');
+    els.tabDaily.classList.remove('active');
+    els.tabCustom.classList.remove('active');
+    els.tabWorkshop.classList.add('active');
+    els.panelEndless.classList.add('hidden');
+    els.panelBlitz.classList.add('hidden');
+    els.panelIronman.classList.add('hidden');
+    els.panelDaily.classList.add('hidden');
+    els.panelCustom.classList.add('hidden');
+    els.panelWorkshop.classList.remove('hidden');
+    els.btnWsPlay.classList.add('hidden');
+    els.btnWsEdit.classList.remove('hidden');
+    renderer.start();
+    loadLevelObject(dec);
+    els.wsStatus.textContent = `挑战关卡「${dec.title}」`;
+    requestAnimationFrame(() => renderer.resize());
+    return true;
   }
 
   function buildStaticGrids() {
@@ -1369,6 +1743,7 @@
       els.custSpring.checked = p.spring;
       els.custIce.checked = p.ice;
       els.custParity.checked = p.parity;
+      if (els.custEcho) els.custEcho.checked = !!p.echo;
       els.custSeed.value = randomSeedString();
       generateCustomPuzzle();
     });
@@ -1384,6 +1759,12 @@
       const card = e.target.closest('[data-launch-mode]');
       if (!card) return;
       enterGameMode(card.dataset.launchMode);
+    });
+
+    els.blessingGrid.addEventListener('click', (e) => {
+      const card = e.target.closest('[data-blessing-id]');
+      if (!card) return;
+      applyIronmanBlessing(card.dataset.blessingId);
     });
 
     const onAtlasPick = (e) => {
@@ -1403,6 +1784,8 @@
 
   function switchMode(newMode) {
     cancelAutoWalk();
+    cancelReplay();
+    clearWinDelay();
     stopBlitzTimer();
     clearBlitzTimers();
     genTicket++;
@@ -1414,6 +1797,7 @@
     els.pauseOverlay.classList.remove('show');
     els.runOverOverlay.classList.remove('show');
     els.winOverlay.classList.remove('show');
+    els.blessingModal.classList.add('hidden');
 
     els.tabEndless.classList.toggle('active', mode === 'endless');
     els.tabBlitz.classList.toggle('active', mode === 'blitz');
@@ -1453,19 +1837,23 @@
       if (!els.atlasModal.classList.contains('hidden')) { e.preventDefault(); els.atlasModal.classList.add('hidden'); return; }
       if (!els.badgesModal.classList.contains('hidden')) { e.preventDefault(); els.badgesModal.classList.add('hidden'); return; }
       if (!els.controlsModal.classList.contains('hidden')) { e.preventDefault(); showControlsModal(false); return; }
+      if (isReplaying) { e.preventDefault(); cancelReplay(); won = true; els.winOverlay.classList.add('show'); return; }
+      if (!els.blessingModal.classList.contains('hidden')) return;
       if (screen === 'game' && !runOver && !won) { e.preventDefault(); setPaused(!isPaused); return; }
     }
     if (screen !== 'game') return;
     if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (!els.blessingModal.classList.contains('hidden')) return;
     const k = e.key.toLowerCase();
     if (!e.repeat) lastMovePauseRepeat = false;
     if (won && (k === 'enter' || k === ' ')) { e.preventDefault(); els.btnNextFloor.click(); return; }
     if (runOver && (k === 'enter' || k === ' ')) { e.preventDefault(); els.btnRunRetry.click(); return; }
-    if (isPaused) return;
+    if (isPaused || isReplaying) return;
     if (k === 'arrowup' || k === 'w') { e.preventDefault(); cancelAutoWalk(); attemptMove(0, e.repeat); }
     else if (k === 'arrowright' || k === 'd') { e.preventDefault(); cancelAutoWalk(); attemptMove(1, e.repeat); }
     else if (k === 'arrowdown' || k === 's') { e.preventDefault(); cancelAutoWalk(); attemptMove(2, e.repeat); }
     else if (k === 'arrowleft' || k === 'a') { e.preventDefault(); cancelAutoWalk(); attemptMove(3, e.repeat); }
+    else if (k === ' ' && mode === 'ironman' && ironman.waitLeft > 0) { e.preventDefault(); attemptMove(-1, false); }
     else if (k === 'z' || k === 'backspace') { e.preventDefault(); undoMove(); }
     else if (k === 'r') { e.preventDefault(); resetLevel(); }
     else if (k === 'f' && mode !== 'ironman') { e.preventDefault(); els.btnFog.click(); }
@@ -1549,6 +1937,7 @@
   // Gameplay Buttons
   els.btnUndo.addEventListener('click', undoMove);
   els.btnReset.addEventListener('click', resetLevel);
+  els.btnWaitTurn.addEventListener('click', () => { attemptMove(-1, false); });
   els.btnFog.addEventListener('click', () => { if (mode === 'ironman') return; Audio.uiClick(); setFogState(!userFogPref); });
   els.btnTrail.addEventListener('click', () => {
     Audio.uiClick();
@@ -1558,11 +1947,19 @@
   els.btnMute.addEventListener('click', () => { setMutedState(!save.muted); Audio.uiClick(); });
   els.btnTheme.addEventListener('click', () => { Audio.uiClick(); applyTheme(save.theme === 'dark' ? 'light' : 'dark'); });
 
+  els.btnReplaySolution.addEventListener('click', () => { Audio.uiClick(); replayLastSolution(); });
   els.btnReplayFloor.addEventListener('click', resetLevel);
   els.btnNextFloor.addEventListener('click', () => {
     if (mode === 'endless') startEndlessFloor(currentLevel.floor + 1);
-    else if (mode === 'ironman') { ironman.floor += 1; loadIronmanFloor(); }
-    else if (mode === 'daily') {
+    else if (mode === 'ironman') {
+      if (ironman.pendingBlessing) {
+        els.winOverlay.classList.remove('show');
+        openBlessingDraft();
+      } else {
+        ironman.floor += 1;
+        loadIronmanFloor();
+      }
+    } else if (mode === 'daily') {
       if (activeDailySlot < 2) startDailySlot(activeDailySlot + 1);
       else { els.winOverlay.classList.remove('show'); copyDailySummary(); }
     } else if (mode === 'custom') { els.custSeed.value = randomSeedString(); generateCustomPuzzle(); }
@@ -1595,6 +1992,17 @@
     if (!typed || (lastCustomCfg && typed === lastCustomCfg.seed && curKey === lastCustomCfg.cfgKey)) els.custSeed.value = randomSeedString();
     generateCustomPuzzle();
   });
+  els.btnCopyCustomLink.addEventListener('click', () => {
+    if (!currentLevel) return;
+    const url = buildChallengeUrl(currentLevel, currentLevel.title || '定制迷宫');
+    const done = () => {
+      els.btnCopyCustomLink.textContent = '已复制';
+      setTimeout(() => { els.btnCopyCustomLink.textContent = '复制链接'; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(done);
+    else done();
+  });
+
   els.wsTitleInput.addEventListener('input', () => { if (mode === 'workshop' && wsEditing) syncWorkshopPreview(); });
   els.wsSize.addEventListener('change', () => initWorkshopBlank(parseInt(els.wsSize.value, 10) || 11));
   els.btnWsVerify.addEventListener('click', verifyWorkshop);
@@ -1628,9 +2036,22 @@
       navigator.clipboard.writeText(code).then(() => { els.wsStatus.textContent = '分享码已复制'; }).catch(() => { els.wsStatus.textContent = '分享码已生成'; });
     } else els.wsStatus.textContent = '分享码已生成';
   });
+  els.btnWsShareLink.addEventListener('click', () => {
+    const meta = Engine.buildLevelMeta({ w: wsW, h: wsH, grid: new Uint8Array(wsGrid), initBlocks: wsBlocks.slice(), baseDist: 1 });
+    const url = buildChallengeUrl(meta, els.wsTitleInput.value.trim() || '自建迷宫');
+    els.wsCodeInput.value = url;
+    els.wsCodeInput.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(() => { els.wsStatus.textContent = '挑战链接已复制'; }).catch(() => { els.wsStatus.textContent = '挑战链接已生成'; });
+    } else els.wsStatus.textContent = '挑战链接已生成';
+  });
   els.btnWsImport.addEventListener('click', () => {
-    const code = els.wsCodeInput.value.trim();
+    let code = els.wsCodeInput.value.trim();
     if (!code) { els.wsStatus.textContent = '请粘贴分享码'; return; }
+    const hashIdx = code.indexOf('#play=');
+    if (hashIdx !== -1) {
+      try { code = decodeURIComponent(code.slice(hashIdx + 6)); } catch (_) {}
+    }
     const dec = Engine.decodeCustomLevel(code);
     if (!dec) { els.wsStatus.textContent = '分享码无效'; return; }
     wsW = dec.w; wsH = dec.h; wsGrid = new Uint8Array(dec.grid); wsBlocks = dec.initBlocks.slice();
@@ -1643,6 +2064,7 @@
   document.querySelectorAll('[data-dir]').forEach((btn) => {
     btn.addEventListener('click', () => { cancelAutoWalk(); attemptMove(parseInt(btn.dataset.dir, 10), false); });
   });
+  window.addEventListener('hashchange', () => { tryLaunchChallengeFromHash(); });
   window.addEventListener('resize', () => {
     if (screen === 'title') diorama.resize();
     else renderer.resize();
@@ -1652,11 +2074,13 @@
     if (els.titleDiorama.parentElement) new ResizeObserver(() => { if (screen === 'title') diorama.resize(); }).observe(els.titleDiorama.parentElement);
   }
 
-  // Boot — Always start with Fog of War ON by default, on the Welcome Title Screen!
+  // Boot — Always start with Fog of War ON by default; support direct #play= challenge URLs!
   buildStaticGrids();
   renderDailyPanel();
   setFogState(true);
   setMutedState(!!save.muted);
   applyTheme(save.theme || 'dark');
-  showTitleScreen();
+  if (!tryLaunchChallengeFromHash()) {
+    showTitleScreen();
+  }
 })();

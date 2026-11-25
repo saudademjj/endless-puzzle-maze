@@ -29,9 +29,11 @@
     SPRING: 23,    // Jump Pad: leaps 2 tiles forward over 1 obstacle
     SOLAR_GATE: 24,// Sun Parity Gate: open on EVEN steps (parity 0)
     LUNAR_GATE: 25,// Moon Parity Gate: open on ODD steps (parity 1)
-    TORCH: 26,     // Sacred Brazier: clears fog + unlocks TORCH_GATE
+    TORCH: 26,     // Sacred Brazier: clears fog + unlocks TORCH_GATE + ignites flame on ice levels
     TORCH_GATE: 27,// Sacred Fire Seal: open when all TORCH tiles are lit
-    LANTERN: 28    // Exploration Lantern Shrine: permanently clears wide fog (0 state cost)
+    LANTERN: 28,   // Exploration Lantern Shrine: permanently clears wide fog (0 state cost)
+    ECHO_START: 29,// Mirror Twin Spawn: spawns horizontal-mirror Echo Statue
+    RELIC: 30      // Optional Sanctum Star Core: bonus challenge collectible
   };
 
   // Directions: 0=UP, 1=RIGHT, 2=DOWN, 3=LEFT
@@ -101,6 +103,8 @@
     const { w, h, grid } = raw;
     let start = -1;
     let exit = -1;
+    let initEcho = -1;
+    let relicTile = -1;
     const portalA = [];
     const portalB = [];
     const plates = [];
@@ -110,18 +114,23 @@
     const torchIndexMap = {};
     const lanterns = [];
     let hasParity = false;
+    let hasSwitch = false;
+    let hasIce = false;
     const mechSet = new Set();
 
     for (let i = 0; i < grid.length; i++) {
       const t = grid[i];
       if (t === T.START) start = i;
       else if (t === T.EXIT) exit = i;
+      else if (t === T.ECHO_START) { initEcho = i; mechSet.add('echo'); }
+      else if (t === T.RELIC) { relicTile = i; mechSet.add('relic'); }
       else if (t >= T.KEY_0 && t <= T.DOOR_2) mechSet.add('keys');
-      else if (t === T.SWITCH || t === T.PHASE_A || t === T.PHASE_B) mechSet.add('phase');
+      else if (t === T.SWITCH) { hasSwitch = true; mechSet.add('phase'); }
+      else if (t === T.PHASE_A || t === T.PHASE_B) mechSet.add('phase');
       else if (t >= T.ONEWAY_U && t <= T.ONEWAY_L) mechSet.add('oneway');
       else if (t === T.PORTAL_A) { portalA.push(i); mechSet.add('portals'); }
       else if (t === T.PORTAL_B) { portalB.push(i); mechSet.add('portals'); }
-      else if (t === T.ICE) mechSet.add('ice');
+      else if (t === T.ICE) { hasIce = true; mechSet.add('ice'); }
       else if (t === T.PLATE) { plates.push(i); mechSet.add('blocks'); }
       else if (t === T.PLATE_GATE) mechSet.add('blocks');
       else if (t === T.CRUMBLE) {
@@ -153,10 +162,16 @@
 
     const initBlocks = (raw.initBlocks || []).slice().sort((a, b) => a - b);
     if (initBlocks.length > 0) mechSet.add('blocks');
+    const hasPhase = hasSwitch;
+    const hasFlameIce = torches.length > 0 && hasIce;
 
-    // Exact lossless Reverse-Pull live-block squares (used by BFS when !ice && all blocks needed for mandatory PLATE_GATE)
+    // Exact lossless Reverse-Pull live-block squares (only when pure classic sokoban without systemic crate cross-interactions!)
     let liveBlockTiles = null;
-    if (initBlocks.length > 0 && plates.length >= initBlocks.length && !mechSet.has('ice') && start >= 0 && exit >= 0) {
+    if (
+      initBlocks.length > 0 && plates.length === initBlocks.length &&
+      !hasIce && crumbles.length === 0 && Object.keys(portals).length === 0 &&
+      !mechSet.has('spring') && !hasSwitch && initEcho < 0 && start >= 0 && exit >= 0
+    ) {
       // Confirm PLATE_GATE is strictly mandatory to reach exit (ignoring other doors/switches, only blocking PLATE_GATE)
       const dWithoutGate = bfsDistances(grid, w, h, start, (idx) => grid[idx] === T.PLATE_GATE, portals, true);
       if (dWithoutGate[exit] === -1) {
@@ -198,6 +213,8 @@
     return Object.assign({}, raw, {
       start,
       exit,
+      initEcho,
+      relicTile,
       portals,
       plates,
       crumbles,
@@ -206,6 +223,9 @@
       torchIndexMap,
       lanterns,
       hasParity,
+      hasPhase,
+      hasIce,
+      hasFlameIce,
       initBlocks,
       liveBlockTiles,
       mechanics: Array.from(mechSet)
@@ -219,16 +239,28 @@
       phase: 0,
       parity: 0,
       crumbleMask: 0,
+      filledMask: 0,
       torchMask: 0,
+      flame: 0,
+      melted: [],
+      echo: level.initEcho !== undefined ? level.initEcho : -1,
+      relic: 0,
       blocks: level.initBlocks.slice()
     };
   }
 
-  function allPlatesCovered(level, blocks) {
+  function effectiveOneWayDir(level, tile, phase) {
+    const base = tile - T.ONEWAY_U;
+    return (level.hasPhase && phase === 1) ? ((base + 2) & 3) : base;
+  }
+
+  function allPlatesCovered(level, blocks, echo) {
     const plates = level.plates;
     if (plates.length === 0) return true;
+    const ec = echo !== undefined ? echo : -1;
     for (let i = 0; i < plates.length; i++) {
-      if (blocks.indexOf(plates[i]) === -1) return false;
+      const pl = plates[i];
+      if (blocks.indexOf(pl) === -1 && ec !== pl) return false;
     }
     return true;
   }
@@ -245,23 +277,36 @@
     return (crumbleMask & (1 << ci)) !== 0;
   }
 
-  function canPlayerEnter(level, keys, phase, parity, crumbleMask, torchMask, blocks, tileIdx, dir) {
+  function isCrumbleFilled(level, filledMask, tileIdx) {
+    if (!filledMask) return false;
+    const ci = level.crumbleIndexMap[tileIdx];
+    if (ci === undefined) return false;
+    return (filledMask & (1 << ci)) !== 0;
+  }
+
+  function isIceMelted(melted, tileIdx) {
+    return !!(melted && melted.length > 0 && melted.indexOf(tileIdx) !== -1);
+  }
+
+  function isActiveIce(level, melted, tileIdx) {
+    return level.grid[tileIdx] === T.ICE && !isIceMelted(melted, tileIdx);
+  }
+
+  function canPlayerEnter(level, keys, phase, parity, crumbleMask, filledMask, torchMask, blocks, tileIdx, dir, echo) {
     const t = level.grid[tileIdx];
     if (t === T.WALL) return false;
+    if (echo !== undefined && echo === tileIdx) return false;
     if (t === T.DOOR_0) return (keys & 1) !== 0;
     if (t === T.DOOR_1) return (keys & 2) !== 0;
     if (t === T.DOOR_2) return (keys & 4) !== 0;
     if (t === T.PHASE_A) return phase === 1;
     if (t === T.PHASE_B) return phase === 0;
-    if (t === T.PLATE_GATE) return allPlatesCovered(level, blocks);
+    if (t === T.PLATE_GATE) return allPlatesCovered(level, blocks, echo);
     if (t === T.TORCH_GATE) return allTorchesLit(level, torchMask);
     if (t === T.SOLAR_GATE) return parity === 0;
     if (t === T.LUNAR_GATE) return parity === 1;
-    if (t === T.CRUMBLE) return !isCrumbleCollapsed(level, crumbleMask, tileIdx);
-    if (t === T.ONEWAY_U) return dir === 0;
-    if (t === T.ONEWAY_R) return dir === 1;
-    if (t === T.ONEWAY_D) return dir === 2;
-    if (t === T.ONEWAY_L) return dir === 3;
+    if (t === T.CRUMBLE) return !isCrumbleCollapsed(level, crumbleMask, tileIdx) || isCrumbleFilled(level, filledMask, tileIdx);
+    if (t >= T.ONEWAY_U && t <= T.ONEWAY_L) return effectiveOneWayDir(level, t, phase) === dir;
     return true;
   }
 
@@ -306,24 +351,68 @@
     return null;
   }
 
-  function canBlockEnter(level, blocks, tileIdx, dir, ignoreSlot) {
+  function canBlockLandOn(level, blocks, tileIdx, dir, ignoreSlot, phase, crumbleMask, filledMask, echo) {
     for (let i = 0; i < blocks.length; i++) {
       if (i !== ignoreSlot && blocks[i] === tileIdx) return false;
     }
+    if (echo !== undefined && echo === tileIdx) return false;
     const t = level.grid[tileIdx];
-    if (t === T.FLOOR || t === T.START || t === T.PLATE || t === T.ICE || t === T.LANTERN) return true;
-    if (t === T.ONEWAY_U) return dir === 0;
-    if (t === T.ONEWAY_R) return dir === 1;
-    if (t === T.ONEWAY_D) return dir === 2;
-    if (t === T.ONEWAY_L) return dir === 3;
+    if (t === T.FLOOR || t === T.START || t === T.ECHO_START || t === T.RELIC || t === T.PLATE || t === T.ICE || t === T.LANTERN) return true;
+    if (t >= T.ONEWAY_U && t <= T.ONEWAY_L) return effectiveOneWayDir(level, t, phase) === dir;
+    if (t === T.PHASE_A) return phase === 1;
+    if (t === T.PHASE_B) return phase === 0;
+    if (t === T.CRUMBLE) return isCrumbleCollapsed(level, crumbleMask, tileIdx); // collapsed pit -> fill OR already filled bridge!
+    return false;
+  }
+
+  function canBlockEnter(level, blocks, tileIdx, dir, ignoreSlot, phase, crumbleMask, filledMask, echo) {
+    if (canBlockLandOn(level, blocks, tileIdx, dir, ignoreSlot, phase, crumbleMask, filledMask, echo)) return true;
+    for (let i = 0; i < blocks.length; i++) {
+      if (i !== ignoreSlot && blocks[i] === tileIdx) return false;
+    }
+    if (echo !== undefined && echo === tileIdx) return false;
+    const t = level.grid[tileIdx];
+    if (t === T.PORTAL_A || t === T.PORTAL_B) {
+      const dest = level.portals[tileIdx];
+      if (dest === undefined || dest === echo) return false;
+      for (let i = 0; i < blocks.length; i++) if (i !== ignoreSlot && blocks[i] === dest) return false;
+      return true;
+    }
+    if (t === T.SPRING) {
+      const w = level.w, h = level.h, x = tileIdx % w, y = (tileIdx - x) / w;
+      const lx = x + DX[dir] * 2, ly = y + DY[dir] * 2;
+      if (lx < 0 || lx >= w || ly < 0 || ly >= h) return false;
+      return canBlockLandOn(level, blocks, ly * w + lx, dir, ignoreSlot, phase, crumbleMask, filledMask, echo);
+    }
     return false;
   }
 
   // Exact physics step shared identically by gameplay AND BFS solver
-  function stepState(level, state, dir, recordTrace) {
+  function stepState(level, state, dir, recordTrace, moveOpts) {
     const w = level.w;
     const h = level.h;
     const grid = level.grid;
+    const blocks = state.blocks;
+    let keys = state.keys;
+    let phase = state.phase;
+    const curParity = state.parity;
+    const nextParity = level.hasParity ? (curParity ^ 1) : 0;
+    let crumbleMask = state.crumbleMask;
+    let filledMask = state.filledMask || 0;
+    let torchMask = state.torchMask;
+    let flame = state.flame || 0;
+    let melted = state.melted || [];
+    let echo = state.echo !== undefined ? state.echo : -1;
+    let relic = state.relic || 0;
+
+    // Special Blessing Wait-in-Place move (dir === -1): flips Solar/Lunar parity without moving!
+    if (dir === -1) {
+      if (!level.hasParity) return null;
+      const nextState = { p: state.p, keys, phase, parity: nextParity, crumbleMask, filledMask, torchMask, flame, melted, echo, relic, blocks };
+      if (!recordTrace) return nextState;
+      return { state: nextState, playerPath: [state.p], events: [{ type: 'wait', tile: state.p }] };
+    }
+
     const dx = DX[dir];
     const dy = DY[dir];
     const px = state.p % w;
@@ -333,18 +422,91 @@
     if (nx < 0 || nx >= w || ny < 0 || ny >= h) return null;
 
     const ni = ny * w + nx;
-    const blocks = state.blocks;
-    let keys = state.keys;
-    let phase = state.phase;
-    const curParity = state.parity;
-    const nextParity = level.hasParity ? (curParity ^ 1) : 0;
-    let crumbleMask = state.crumbleMask;
-    let torchMask = state.torchMask;
+    const keepCrumble = !!(moveOpts && moveOpts.keepCrumble);
 
-    // Check if leaving a CRUMBLE tile (will collapse once move succeeds)
-    const leavingCrumbleIdx = level.crumbleIndexMap[state.p];
+    // Check if leaving an intact un-filled CRUMBLE tile
+    const leavingCrumbleIdx =
+      (level.crumbleIndexMap[state.p] !== undefined &&
+       !isCrumbleCollapsed(level, crumbleMask, state.p) &&
+       !isCrumbleFilled(level, filledMask, state.p))
+        ? level.crumbleIndexMap[state.p]
+        : undefined;
 
-    // Check if pushing a Rune Block
+    // Helper: advance Echo Twin in horizontal-mirror direction after player settles at pCur
+    const stepEchoTwin = (pCur, curBlocks, events) => {
+      if (echo < 0) return;
+      const eDir = dir === 1 ? 3 : dir === 3 ? 1 : dir;
+      const edx = DX[eDir], edy = DY[eDir];
+      let ex = echo % w, ey = (echo - ex) / w;
+      const enx = ex + edx, eny = ey + edy;
+      if (enx < 0 || enx >= w || eny < 0 || eny >= h) {
+        if (recordTrace) events.push({ type: 'echo_bump', dir: eDir, tile: echo });
+        return;
+      }
+      const eni = eny * w + enx;
+      if (
+        eni === pCur ||
+        (curBlocks.length > 0 && curBlocks.indexOf(eni) !== -1) ||
+        !canPlayerEnter(level, keys, phase, curParity, crumbleMask, filledMask, torchMask, curBlocks, eni, eDir, -1)
+      ) {
+        if (recordTrace) events.push({ type: 'echo_bump', dir: eDir, tile: echo });
+        return;
+      }
+      const prevEcho = echo;
+      const prevPlates = allPlatesCovered(level, curBlocks, prevEcho);
+      echo = eni;
+      ex = enx; ey = eny;
+      const echoPath = recordTrace ? [prevEcho, echo] : null;
+
+      // Echo slides on unmelted ice!
+      if (isActiveIce(level, melted, echo)) {
+        const limit = w + h;
+        for (let s = 0; s < limit; s++) {
+          const sx = ex + edx, sy = ey + edy;
+          if (sx < 0 || sx >= w || sy < 0 || sy >= h) break;
+          const si = sy * w + sx;
+          if (si === pCur || (curBlocks.length > 0 && curBlocks.indexOf(si) !== -1)) break;
+          if (!canPlayerEnter(level, keys, phase, curParity, crumbleMask, filledMask, torchMask, curBlocks, si, eDir, -1)) break;
+          ex = sx; ey = sy; echo = si;
+          if (recordTrace) echoPath.push(echo);
+          if (!isActiveIce(level, melted, echo)) break;
+        }
+      }
+      // Echo portals
+      const et = grid[echo];
+      if (et === T.PORTAL_A || et === T.PORTAL_B) {
+        const dest = level.portals[echo];
+        if (dest !== undefined && dest !== pCur && curBlocks.indexOf(dest) === -1) {
+          if (recordTrace) events.push({ type: 'portal', from: echo, to: dest, portalType: et });
+          echo = dest;
+        }
+      }
+      if (recordTrace) events.push({ type: 'echo_move', from: prevEcho, to: echo, path: echoPath });
+
+      // Echo triggers switches, keys, torches, relics, and plates!
+      const elt = grid[echo];
+      if (elt === T.KEY_0 && !(keys & 1)) { keys |= 1; if (recordTrace) events.push({ type: 'key', keyId: 0, tile: echo }); }
+      else if (elt === T.KEY_1 && !(keys & 2)) { keys |= 2; if (recordTrace) events.push({ type: 'key', keyId: 1, tile: echo }); }
+      else if (elt === T.KEY_2 && !(keys & 4)) { keys |= 4; if (recordTrace) events.push({ type: 'key', keyId: 2, tile: echo }); }
+      else if (elt === T.SWITCH) { phase ^= 1; if (recordTrace) events.push({ type: 'switch', phase, tile: echo }); }
+      else if (elt === T.TORCH) {
+        const ti = level.torchIndexMap[echo];
+        if (ti !== undefined && !(torchMask & (1 << ti))) {
+          torchMask |= (1 << ti);
+          if (recordTrace) events.push({ type: 'torch', tile: echo, allLit: allTorchesLit(level, torchMask) });
+        }
+      } else if (elt === T.RELIC && !relic) {
+        relic = 1;
+        if (recordTrace) events.push({ type: 'relic', tile: echo });
+      }
+      const nowPlates = allPlatesCovered(level, curBlocks, echo);
+      if (recordTrace) {
+        if (!prevPlates && nowPlates && level.plates.length > 0) events.push({ type: 'plates_open', tile: echo });
+        else if (elt === T.PLATE) events.push({ type: 'plate_seat', tile: echo });
+      }
+    };
+
+    // Check if pushing a Wooden Crate
     let blockSlot = -1;
     for (let i = 0; i < blocks.length; i++) {
       if (blocks[i] === ni) { blockSlot = i; break; }
@@ -355,56 +517,107 @@
       const by = ny + dy;
       if (bx < 0 || bx >= w || by < 0 || by >= h) return null;
       const bNext = by * w + bx;
-      if (!canBlockEnter(level, blocks, bNext, dir, blockSlot)) return null;
-      if (!canPlayerEnter(level, keys, phase, curParity, crumbleMask, torchMask, blocks, ni, dir)) return null;
+      if (!canBlockEnter(level, blocks, bNext, dir, blockSlot, phase, crumbleMask, filledMask, echo)) return null;
+      if (!canPlayerEnter(level, keys, phase, curParity, crumbleMask, filledMask, torchMask, blocks, ni, dir, echo)) return null;
 
       let bCur = bNext;
       let bcx = bx;
       let bcy = by;
+      let consumedIntoPit = false;
       const blockPath = recordTrace ? [ni, bCur] : null;
+      const events = recordTrace ? [] : null;
 
-      if (grid[bCur] === T.ICE) {
-        const limit = w + h;
-        for (let s = 0; s < limit; s++) {
-          const sx = bcx + dx;
-          const sy = bcy + dy;
-          if (sx < 0 || sx >= w || sy < 0 || sy >= h) break;
-          const si = sy * w + sx;
-          if (!canBlockEnter(level, blocks, si, dir, blockSlot)) break;
-          bcx = sx; bcy = sy; bCur = si;
-          if (recordTrace) blockPath.push(bCur);
-          if (grid[bCur] !== T.ICE) break;
+      // 1. Crate pushed into collapsed Crumble pit -> fills pit into permanent bridge!
+      if (grid[bCur] === T.CRUMBLE && isCrumbleCollapsed(level, crumbleMask, bCur) && !isCrumbleFilled(level, filledMask, bCur)) {
+        const ci = level.crumbleIndexMap[bCur];
+        filledMask |= (1 << ci);
+        consumedIntoPit = true;
+        if (recordTrace) events.push({ type: 'bridge_fill', from: ni, tile: bCur });
+      } else {
+        // 2. Crate pushed onto Spring -> leaps 2 tiles forward over obstacle!
+        if (grid[bCur] === T.SPRING) {
+          const fromSp = bCur;
+          bcx += dx * 2; bcy += dy * 2; bCur = bcy * w + bcx;
+          if (recordTrace) {
+            blockPath.push(bCur);
+            events.push({ type: 'spring', from: fromSp, to: bCur, isBlock: true });
+          }
+          if (grid[bCur] === T.CRUMBLE && isCrumbleCollapsed(level, crumbleMask, bCur) && !isCrumbleFilled(level, filledMask, bCur)) {
+            filledMask |= (1 << level.crumbleIndexMap[bCur]);
+            consumedIntoPit = true;
+            if (recordTrace) events.push({ type: 'bridge_fill', from: fromSp, tile: bCur });
+          }
+        }
+        // 3. Crate pushed into Portal -> teleports!
+        if (!consumedIntoPit && (grid[bCur] === T.PORTAL_A || grid[bCur] === T.PORTAL_B)) {
+          const dest = level.portals[bCur];
+          if (dest !== undefined) {
+            if (recordTrace) events.push({ type: 'portal', from: bCur, to: dest, portalType: grid[bCur], isBlock: true });
+            bCur = dest;
+            bcx = bCur % w; bcy = (bCur - bcx) / w;
+            if (recordTrace) blockPath.push(bCur);
+          }
+        }
+        // 4. Crate slides on active Ice!
+        if (!consumedIntoPit && isActiveIce(level, melted, bCur)) {
+          const limit = w + h;
+          for (let s = 0; s < limit; s++) {
+            const sx = bcx + dx, sy = bcy + dy;
+            if (sx < 0 || sx >= w || sy < 0 || sy >= h) break;
+            const si = sy * w + sx;
+            if (!canBlockLandOn(level, blocks, si, dir, blockSlot, phase, crumbleMask, filledMask, echo)) break;
+            bcx = sx; bcy = sy; bCur = si;
+            if (recordTrace) blockPath.push(bCur);
+            if (grid[bCur] === T.CRUMBLE && isCrumbleCollapsed(level, crumbleMask, bCur) && !isCrumbleFilled(level, filledMask, bCur)) {
+              filledMask |= (1 << level.crumbleIndexMap[bCur]);
+              consumedIntoPit = true;
+              if (recordTrace) events.push({ type: 'bridge_fill', from: ni, tile: bCur });
+              break;
+            }
+            if (!isActiveIce(level, melted, bCur)) break;
+          }
         }
       }
 
-      if (leavingCrumbleIdx !== undefined) {
+      if (leavingCrumbleIdx !== undefined && !keepCrumble) {
         crumbleMask |= (1 << leavingCrumbleIdx);
       }
 
-      const prevPlates = allPlatesCovered(level, blocks);
+      const prevPlates = allPlatesCovered(level, blocks, echo);
       const newBlocks = blocks.slice();
-      newBlocks[blockSlot] = bCur;
-      if (newBlocks.length === 2 && newBlocks[0] > newBlocks[1]) {
-        const tmp = newBlocks[0]; newBlocks[0] = newBlocks[1]; newBlocks[1] = tmp;
+      if (consumedIntoPit) newBlocks.splice(blockSlot, 1);
+      else {
+        newBlocks[blockSlot] = bCur;
+        if (newBlocks.length === 2 && newBlocks[0] > newBlocks[1]) {
+          const tmp = newBlocks[0]; newBlocks[0] = newBlocks[1]; newBlocks[1] = tmp;
+        }
       }
-      const nowPlates = allPlatesCovered(level, newBlocks);
+      const nowPlates = allPlatesCovered(level, newBlocks, echo);
 
-      const nextState = { p: ni, keys, phase, parity: nextParity, crumbleMask, torchMask, blocks: newBlocks };
+      if (recordTrace) {
+        if (!consumedIntoPit) events.unshift({ type: 'push', from: ni, to: bCur, path: blockPath });
+        if (leavingCrumbleIdx !== undefined) events.push({ type: keepCrumble ? 'feather_save' : 'crumble', tile: state.p });
+        if (!prevPlates && nowPlates && level.plates.length > 0) events.push({ type: 'plates_open', tile: bCur });
+        else if (prevPlates && !nowPlates && level.plates.length > 0) events.push({ type: 'plates_close' });
+        if (!consumedIntoPit && grid[bCur] === T.PLATE) events.push({ type: 'plate_seat', tile: bCur });
+        if (grid[ni] === T.LANTERN) events.push({ type: 'lantern', tile: ni });
+      }
+      if (grid[ni] === T.RELIC && !relic) {
+        relic = 1;
+        if (recordTrace) events.push({ type: 'relic', tile: ni });
+      }
+
+      stepEchoTwin(ni, newBlocks, events);
+
+      const nextState = { p: ni, keys, phase, parity: nextParity, crumbleMask, filledMask, torchMask, flame, melted, echo, relic, blocks: newBlocks };
       if (!recordTrace) return nextState;
-
-      const events = [{ type: 'push', from: ni, to: bCur, path: blockPath }];
-      if (leavingCrumbleIdx !== undefined) events.push({ type: 'crumble', tile: state.p });
-      if (!prevPlates && nowPlates && level.plates.length > 0) events.push({ type: 'plates_open' });
-      else if (prevPlates && !nowPlates && level.plates.length > 0) events.push({ type: 'plates_close' });
-      if (grid[bCur] === T.PLATE) events.push({ type: 'plate_seat', tile: bCur });
-      if (grid[ni] === T.LANTERN) events.push({ type: 'lantern', tile: ni });
       return { state: nextState, playerPath: [state.p, ni], events };
     }
 
     // Normal player move
-    if (!canPlayerEnter(level, keys, phase, curParity, crumbleMask, torchMask, blocks, ni, dir)) return null;
+    if (!canPlayerEnter(level, keys, phase, curParity, crumbleMask, filledMask, torchMask, blocks, ni, dir, echo)) return null;
 
-    if (leavingCrumbleIdx !== undefined) {
+    if (leavingCrumbleIdx !== undefined && !keepCrumble) {
       crumbleMask |= (1 << leavingCrumbleIdx);
     }
 
@@ -413,13 +626,20 @@
     let cy = ny;
     const playerPath = recordTrace ? [state.p, cur] : null;
     const events = recordTrace ? [] : null;
-    if (recordTrace && leavingCrumbleIdx !== undefined) events.push({ type: 'crumble', tile: state.p });
+    if (recordTrace && leavingCrumbleIdx !== undefined) events.push({ type: keepCrumble ? 'feather_save' : 'crumble', tile: state.p });
     let slid = false;
     let jumped = false;
 
-    // Helper: execute ice slide from current tile if it is ICE
+    // Helper: execute ice slide OR Sacred Flame ice melt on active ice
     const doIceSlide = () => {
-      if (grid[cur] !== T.ICE) return;
+      if (!isActiveIce(level, melted, cur)) return;
+      if (flame === 1) {
+        // Sacred Flame melts this ice tile into permanent warm dry stone and stops immediately!
+        flame = 0;
+        melted = melted.concat([cur]).sort((a, b) => a - b);
+        if (recordTrace) events.push({ type: 'melt_ice', tile: cur });
+        return;
+      }
       slid = true;
       const limit = w + h;
       for (let s = 0; s < limit; s++) {
@@ -427,11 +647,11 @@
         const sy = cy + dy;
         if (sx < 0 || sx >= w || sy < 0 || sy >= h) break;
         const si = sy * w + sx;
-        if (blocks.length > 0 && blocks.indexOf(si) !== -1) break;
-        if (!canPlayerEnter(level, keys, phase, curParity, crumbleMask, torchMask, blocks, si, dir)) break;
+        if ((blocks.length > 0 && blocks.indexOf(si) !== -1) || echo === si) break;
+        if (!canPlayerEnter(level, keys, phase, curParity, crumbleMask, filledMask, torchMask, blocks, si, dir, echo)) break;
         cx = sx; cy = sy; cur = si;
         if (recordTrace) playerPath.push(cur);
-        if (grid[cur] !== T.ICE) break;
+        if (!isActiveIce(level, melted, cur)) break;
       }
       if (recordTrace) events.push({ type: 'ice', steps: playerPath.length - 1 });
     };
@@ -444,8 +664,8 @@
       const ly = cy + dy * 2;
       if (lx >= 0 && lx < w && ly >= 0 && ly < h) {
         const li = ly * w + lx;
-        const blockedByCrate = blocks.length > 0 && blocks.indexOf(li) !== -1;
-        if (!blockedByCrate && canPlayerEnter(level, keys, phase, curParity, crumbleMask, torchMask, blocks, li, dir)) {
+        const blockedByEntity = (blocks.length > 0 && blocks.indexOf(li) !== -1) || echo === li;
+        if (!blockedByEntity && canPlayerEnter(level, keys, phase, curParity, crumbleMask, filledMask, torchMask, blocks, li, dir, echo)) {
           const fromSpring = cur;
           cx = lx; cy = ly; cur = li;
           jumped = true;
@@ -453,7 +673,6 @@
             playerPath.push(cur);
             events.push({ type: 'spring', from: fromSpring, to: cur });
           }
-          // If landed on ice after jump, slide smoothly!
           doIceSlide();
         }
       }
@@ -475,33 +694,46 @@
       if (recordTrace) events.push({ type: 'switch', phase, tile: cur });
     } else if (landT === T.TORCH) {
       const ti = level.torchIndexMap[cur];
-      if (ti !== undefined && !(torchMask & (1 << ti))) {
+      const wasUnlit = ti !== undefined && !(torchMask & (1 << ti));
+      if (wasUnlit) {
         torchMask |= (1 << ti);
+        if (level.hasFlameIce && melted.length < 2) flame = 1;
         if (recordTrace) {
-          events.push({ type: 'torch', tile: cur, allLit: allTorchesLit(level, torchMask) });
+          events.push({ type: 'torch', tile: cur, allLit: allTorchesLit(level, torchMask), ignitedFlame: flame === 1 });
         }
+      } else if (level.hasFlameIce && flame === 0 && melted.length < 2) {
+        flame = 1;
+        if (recordTrace) events.push({ type: 'flame_charge', tile: cur });
       }
     } else if (landT === T.LANTERN) {
       if (recordTrace) events.push({ type: 'lantern', tile: cur });
+    } else if (landT === T.RELIC && !relic) {
+      relic = 1;
+      if (recordTrace) events.push({ type: 'relic', tile: cur });
     } else if (landT === T.PORTAL_A || landT === T.PORTAL_B) {
       const dest = level.portals[cur];
-      if (dest !== undefined) {
+      if (dest !== undefined && dest !== echo && blocks.indexOf(dest) === -1) {
         if (recordTrace) events.push({ type: 'portal', from: cur, to: dest, portalType: landT });
         cur = dest;
       }
+    }
+
+    // Advance Echo Twin synchronously (skip if player already reached EXIT)
+    if (grid[cur] !== T.EXIT) {
+      stepEchoTwin(cur, blocks, events);
     }
 
     if (recordTrace && grid[cur] === T.EXIT) {
       events.push({ type: 'win', tile: cur });
     }
 
-    const nextState = { p: cur, keys, phase, parity: nextParity, crumbleMask, torchMask, blocks };
+    const nextState = { p: cur, keys, phase, parity: nextParity, crumbleMask, filledMask, torchMask, flame, melted, echo, relic, blocks };
     if (!recordTrace) return nextState;
     return { state: nextState, playerPath, events, slid, jumped };
   }
 
-  // Unique safe JS integer state encoding (flags <= 14 bits -> 16384)
-  function encodeState(state, N) {
+  // Unique state encoding: fast integer path for classic states, exact compact string for V9.0 extended states!
+  function encodeState(state, N, includeRelic) {
     const flags =
       state.keys |
       (state.phase << 3) |
@@ -509,24 +741,32 @@
       (state.torchMask << 5) |
       (state.crumbleMask << 8);
     const b = state.blocks;
-    if (b.length === 0) return state.p * 16384 + flags;
-    if (b.length === 1) return (b[0] * N + state.p) * 16384 + flags;
-    return ((b[1] * N + b[0]) * N + state.p) * 16384 + flags;
+    const fm = state.filledMask || 0;
+    const fl = state.flame || 0;
+    const ml = state.melted && state.melted.length ? state.melted : null;
+    const ec = state.echo !== undefined ? state.echo : -1;
+    if (!includeRelic && fm === 0 && fl === 0 && !ml && ec < 0 && b.length <= 2) {
+      if (b.length === 0) return state.p * 16384 + flags;
+      if (b.length === 1) return (b[0] * N + state.p) * 16384 + flags;
+      return ((b[1] * N + b[0]) * N + state.p) * 16384 + flags;
+    }
+    return `${state.p}|${flags}|${fm}|${fl}|${ec}|${includeRelic ? (state.relic || 0) : 0}|${b.join(',')}|${ml ? ml.join(',') : ''}`;
   }
 
-  // Exact BFS Solver from any state
-  function solveFrom(level, startState, maxStates) {
+  // Exact BFS Solver from any state (supports opts.requireRelic for optional Star Core verification!)
+  function solveFrom(level, startState, maxStates, opts) {
     const cap = maxStates || 65000;
+    const reqRelic = !!(opts && opts.requireRelic && level.relicTile >= 0);
     const N = level.w * level.h;
     const exitIdx = level.exit;
     if (exitIdx < 0 || startState.p < 0) {
       return { solvable: false, optimalSteps: -1, dirs: [], visitedCount: 0, exhausted: false };
     }
-    if (startState.p === exitIdx) {
+    if (startState.p === exitIdx && (!reqRelic || startState.relic === 1)) {
       return { solvable: true, optimalSteps: 0, dirs: [], visitedCount: 1, exhausted: false };
     }
 
-    const visited = new Set([encodeState(startState, N)]);
+    const visited = new Set([encodeState(startState, N, reqRelic)]);
     const queueStates = [startState];
     const parentIdx = [-1];
     const moveDir = [-1];
@@ -538,7 +778,6 @@
       for (let d = 0; d < 4; d++) {
         const nxt = stepState(level, cur, d, false);
         if (!nxt) continue;
-        // Exact lossless dead-square pruning for blocks when all blocks must reach plates
         if (liveBlk && nxt.blocks !== cur.blocks) {
           let dead = false;
           for (let bi = 0; bi < nxt.blocks.length; bi++) {
@@ -546,7 +785,7 @@
           }
           if (dead) continue;
         }
-        const key = encodeState(nxt, N);
+        const key = encodeState(nxt, N, reqRelic);
         if (visited.has(key)) continue;
         visited.add(key);
 
@@ -555,7 +794,7 @@
         parentIdx.push(head);
         moveDir.push(d);
 
-        if (nxt.p === exitIdx) {
+        if (nxt.p === exitIdx && (!reqRelic || nxt.relic === 1)) {
           const dirs = [];
           let trace = idx;
           while (trace > 0) {
@@ -584,8 +823,9 @@
     const portalsUsed = new Set();
     let iceSlides = 0, blockPushes = 0, plateGateCrossed = 0;
     let crumblesBroken = 0, springJumps = 0, parityCrossed = 0, torchesLit = 0, torchGateCrossed = 0;
-    // True synergy detectors
+    // True synergy detectors (V9.0 systemic interactions!)
     let icePhaseSynergy = 0, crumbleSpringSynergy = 0, blockIceSlides = 0;
+    let bridgeFills = 0, iceMelts = 0, echoMoves = 0, conveyorFlippedUses = 0;
     const visitedTiles = new Set([st.p]);
     let revisitCount = 0;
     const w = level.w, h = level.h;
@@ -601,12 +841,13 @@
         else if (t === T.DOOR_2) doorsCrossed.add(2);
         else if (t === T.PHASE_A) phaseACrossed++;
         else if (t === T.PHASE_B) phaseBCrossed++;
-        else if (t >= T.ONEWAY_U && t <= T.ONEWAY_L) oneWaysUsed++;
-        else if (t === T.PLATE_GATE) plateGateCrossed++;
+        else if (t >= T.ONEWAY_U && t <= T.ONEWAY_L) {
+          oneWaysUsed++;
+          if (level.hasPhase && st.phase === 1) conveyorFlippedUses++;
+        } else if (t === T.PLATE_GATE) plateGateCrossed++;
         else if (t === T.SOLAR_GATE || t === T.LUNAR_GATE) parityCrossed++;
         else if (t === T.TORCH_GATE) torchGateCrossed++;
       }
-      // Check if an ice slide stopped directly against a CLOSED phase gate or glided straight through an open one!
       if (res.slid) {
         const ex = res.state.p % w, ey = (res.state.p - ex) / w;
         const bx = ex + DX[d], by = ey + DY[d];
@@ -624,7 +865,10 @@
         else if (ev.type === 'push') {
           blockPushes++;
           if (ev.path && ev.path.length > 2) blockIceSlides++;
-        } else if (ev.type === 'crumble') crumblesBroken++;
+        } else if (ev.type === 'bridge_fill') { bridgeFills++; blockPushes++; }
+        else if (ev.type === 'melt_ice') iceMelts++;
+        else if (ev.type === 'echo_move') echoMoves++;
+        else if (ev.type === 'crumble') crumblesBroken++;
         else if (ev.type === 'spring') {
           springJumps++;
           const midIdx = (ev.from + ev.to) >> 1;
@@ -643,7 +887,8 @@
       iceSlides, blockPushes, plateGateCrossed,
       crumblesBroken, springJumps, parityCrossed,
       torchesLit, torchGateCrossed, revisitCount,
-      icePhaseSynergy, crumbleSpringSynergy, blockIceSlides
+      icePhaseSynergy, crumbleSpringSynergy, blockIceSlides,
+      bridgeFills, iceMelts, echoMoves, conveyorFlippedUses
     };
   }
 
@@ -901,7 +1146,8 @@
     '^': T.ONEWAY_U, '>': T.ONEWAY_R, 'v': T.ONEWAY_D, '<': T.ONEWAY_L,
     'P': T.PORTAL_A, 'Q': T.PORTAL_B, 'I': T.ICE,
     'O': T.PLATE, 'G': T.PLATE_GATE, 'C': T.CRUMBLE, 'J': T.SPRING,
-    'U': T.SOLAR_GATE, 'M': T.LUNAR_GATE, 'T': T.TORCH, 'F': T.TORCH_GATE, 'L': T.LANTERN
+    'U': T.SOLAR_GATE, 'M': T.LUNAR_GATE, 'T': T.TORCH, 'F': T.TORCH_GATE, 'L': T.LANTERN,
+    '@': T.ECHO_START, '*': T.RELIC
   };
 
   const HANDCRAFTED_PROLOGUE = {
@@ -938,7 +1184,7 @@
       '#C###C#',
       '#..#1.#',
       '##C#.##',
-      '#Ea...#',
+      '#Ea..*#',
       '#######'
     ],
     5: [
@@ -971,7 +1217,7 @@
       '#####J###',
       '#E.a#####',
       '###.....#',
-      '#...L...#',
+      '#*.L....#',
       '#########'
     ],
     8: [
@@ -993,7 +1239,7 @@
       '###.#.###',
       '#S..#F.E#',
       '#.#.#####',
-      '#..T....#',
+      '#..T...*#',
       '#########'
     ],
     10: [
@@ -1015,7 +1261,7 @@
       '#.#...#.#',
       '#...L...#',
       '#.#####.#',
-      '#.......#',
+      '#......*#',
       '#########'
     ],
     12: [
@@ -1030,6 +1276,129 @@
       '#########'
     ]
   };
+
+  // V9.0 Handcrafted Signature Sanctum Vaults ("六大圣殿秘室" — scheduled every 5 floors: F15, F20, F25, F30, F35, F40, rotated/mirrored F45+!)
+  const HANDCRAFTED_VAULTS = [
+    {
+      archetype: 'vault_echo',
+      title: '圣殿秘室 · 影偶同心',
+      subtitle: '借墙错步引影偶压板点火',
+      rows: [
+        '#########',
+        '#...#T.*#',
+        '#.#.###.#',
+        '#S..#..@#',
+        '###.#.#.#',
+        '#...#...#',
+        '#F##.#.##',
+        '#.GE#..O#',
+        '#########'
+      ]
+    },
+    {
+      archetype: 'vault_bridge',
+      title: '圣殿秘室 · 以箱架桥',
+      subtitle: '先踏断古桥取钥，再推箱填渊搭桥',
+      rows: [
+        '#########',
+        '#...##1*#',
+        '#S...C.O#',
+        '#.XX.#..#',
+        '#...<<<.#',
+        '#.#######',
+        '#...G.aE#',
+        '#...#####',
+        '#########'
+      ]
+    },
+    {
+      archetype: 'vault_portal_crate',
+      title: '圣殿秘室 · 镜箱奇渡',
+      subtitle: '推木箱入魔镜跨岛，借弹簧凌空落秤',
+      rows: [
+        '#########',
+        '#S.*#..Q#',
+        '#.X.#.P.#',
+        '#..P#.J.#',
+        '#...#.###',
+        '#Q..#GO##',
+        '#####E###',
+        '#.......#',
+        '#########'
+      ]
+    },
+    {
+      archetype: 'vault_conveyor_flip',
+      title: '圣殿秘室 · 逆流翻相',
+      subtitle: '拉杆翻转铁栅与全场传送带方向',
+      rows: [
+        '#########',
+        '#S.B.>>1#',
+        '#####.#.#',
+        '#..A..#W#',
+        '#.#.#####',
+        '#.#.....#',
+        '#.#.###.#',
+        '#Ea....*#',
+        '#########'
+      ]
+    },
+    {
+      archetype: 'vault_flame_ice',
+      title: '圣殿秘室 · 圣火融冰',
+      subtitle: '借青铜圣火附魔融化寒冰造出停驻点',
+      rows: [
+        '#########',
+        '#T.S....#',
+        '#.#######',
+        '#IIIII.1#',
+        '#III#I#*#',
+        '#IIIII..#',
+        '###I#####',
+        '#EaI#####',
+        '#########'
+      ]
+    },
+    {
+      archetype: 'vault_echo_ice',
+      title: '圣殿秘室 · 影镜冰阵',
+      subtitle: '影偶与冰池共舞，借影停冰并压住地秤',
+      rows: [
+        '#########',
+        '#S.III.@#',
+        '##.III.##',
+        '#1.III.W#',
+        '##.#I#.##',
+        '#A..I..O#',
+        '###.#.###',
+        '#EaG#..*#',
+        '#########'
+      ]
+    }
+  ];
+
+  function transformVaultRows(rows, rot, mirrorX) {
+    const h = rows.length, w = rows[0].length;
+    const convRot = { '^': '>', '>': 'v', 'v': '<', '<': '^' };
+    const convMir = { '>': '<', '<': '>', '^': '^', 'v': 'v' };
+    let cur = rows.map((r) => r.split(''));
+    for (let s = 0; s < (rot & 3); s++) {
+      const next = [];
+      for (let y = 0; y < w; y++) {
+        const line = [];
+        for (let x = 0; x < h; x++) {
+          const ch = cur[h - 1 - x][y];
+          line.push(convRot[ch] || ch);
+        }
+        next.push(line);
+      }
+      cur = next;
+    }
+    if (mirrorX) {
+      cur = cur.map((r) => r.slice().reverse().map((ch) => convMir[ch] || ch));
+    }
+    return cur.map((r) => r.join(''));
+  }
 
   function buildHandcraftedMeta(rows) {
     const h = rows.length, w = rows[0].length;
@@ -1115,6 +1484,12 @@
 
     if (intro[floor]) {
       return Object.assign({}, intro[floor], { tier });
+    }
+
+    // Handcrafted Signature Vault metadata every 5 floors from F15+ (syncs Star Atlas titles!)
+    if (floor >= 15 && floor % 5 === 0) {
+      const vDef = HANDCRAFTED_VAULTS[Math.floor((floor - 15) / 5) % HANDCRAFTED_VAULTS.length];
+      return { w: 9, h: 9, archetype: vDef.archetype, title: vDef.title, subtitle: vDef.subtitle, tip: '', tier, cfg: {} };
     }
 
     // Tier III · 三阶联动 (Floors 13-22): Compact 11x11 high-synergy pairs!
@@ -1220,6 +1595,7 @@
     const hasParity = !!cfg.parity;
     const numTorches = cfg.torches || 0;
     const numLanterns = cfg.lantern || 0;
+    const hasEcho = !!cfg.echo;
 
     // 1. Base layout
     if (hasPortals && !hasIce && numBlocks === 0 && w >= 9) {
@@ -1786,6 +2162,29 @@
       }
     }
 
+    // 13. Echo Twin Spawn (when cfg.echo enabled in Custom Lab or Deep Tower!)
+    if (hasEcho && initBlocks.length === 0) {
+      const dS = bfsDistances(grid, w, h, startIdx, null, portals);
+      const eCands = [];
+      for (let i = 0; i < grid.length; i++) {
+        if (grid[i] === T.FLOOR && dS[i] >= 3 && i !== startIdx && i !== exitIdx) eCands.push(i);
+      }
+      if (eCands.length >= 2) {
+        shuffle(rng, eCands);
+        grid[eCands[0]] = T.ECHO_START;
+        // Also place a plate + plate gate if none exist so Echo Twin has a clear tactical job!
+        if (!grid.includes(T.PLATE_GATE)) {
+          const pass = findPassages(grid, w, h).map((p) => p.idx).filter((c) => c !== eCands[0] && grid[c] === T.FLOOR);
+          const cuts = findCutCells(grid, w, h, startIdx, exitIdx, pass, portals);
+          if (cuts.length) {
+            grid[pick(rng, cuts)] = T.PLATE_GATE;
+            const pTile = eCands.find((c) => c !== eCands[0] && grid[c] === T.FLOOR);
+            if (pTile !== undefined) grid[pTile] = T.PLATE;
+          }
+        }
+      }
+    }
+
     const baseDistMap = bfsDistances(grid, w, h, startIdx, null, portals);
     const baseDist = baseDistMap[exitIdx];
     // Note: if Spring jumps over a sealed wall, baseDist without Spring may be -1! Allow baseDist === -1 when hasSpring!
@@ -1877,13 +2276,60 @@
       score += analysis.torchesLit * 22 + 30;
     }
 
-    // Heavy bonuses for genuine cross-mechanic synergy (Aha! interactions!)
+    // Heavy bonuses for genuine cross-mechanic synergy & red-herring detour tension (Aha! interactions!)
+    if (ratio >= 1.65 && ratio <= 3.2) score += 28;
     if (cfg.ice && cfg.phase && analysis.icePhaseSynergy > 0) score += Math.min(3, analysis.icePhaseSynergy) * 65;
     if ((cfg.crumble || 0) > 0 && cfg.spring && analysis.crumbleSpringSynergy > 0) score += Math.min(2, analysis.crumbleSpringSynergy) * 75;
     if ((cfg.blocks || 0) > 0 && cfg.ice && analysis.blockIceSlides > 0) score += Math.min(3, analysis.blockIceSlides) * 65;
+    if (analysis.bridgeFills > 0) score += analysis.bridgeFills * 85;
+    if (analysis.iceMelts > 0) score += analysis.iceMelts * 75;
+    if (analysis.conveyorFlippedUses > 0) score += Math.min(3, analysis.conveyorFlippedUses) * 55;
+    if (cfg.echo) {
+      if (analysis.echoMoves < 2) return -1100 + score;
+      score += Math.min(10, analysis.echoMoves) * 14 + 35;
+    }
 
     if (steps > 54) score -= (steps - 54) * 6.0;
     return score;
+  }
+
+  // Place a solver-verified optional Sanctum Star Core (Relic) at an intriguing off-path detour!
+  function placeVerifiedRelic(level, rng) {
+    if (level.relicTile >= 0 || level.w < 7) return level;
+    const solSet = new Set([level.start, level.exit]);
+    let sim = initialState(level);
+    for (const d of (level.solutionDirs || [])) {
+      const r = stepState(level, sim, d, true);
+      if (!r) break;
+      for (const idx of r.playerPath) solSet.add(idx);
+      sim = r.state;
+    }
+    const dS = bfsDistances(level.grid, level.w, level.h, level.start, null, level.portals);
+    const cands = [];
+    for (let i = 0; i < level.grid.length; i++) {
+      if (level.grid[i] !== T.FLOOR) continue;
+      if (level.initBlocks.includes(i) || level.initEcho === i) continue;
+      if (dS[i] < 3) continue;
+      const offPath = !solSet.has(i) ? 12 : 0;
+      const deadEnd = countFloorNeighbors(level.grid, level.w, i) === 1 ? 8 : 0;
+      cands.push({ idx: i, sc: offPath + deadEnd + dS[i] * 0.5 + (rng ? rng() * 3 : 0) });
+    }
+    cands.sort((a, b) => b.sc - a.sc);
+    for (let k = 0; k < Math.min(6, cands.length); k++) {
+      const ci = cands[k].idx;
+      const prevT = level.grid[ci];
+      level.grid[ci] = T.RELIC;
+      level.relicTile = ci;
+      const rs = solveFrom(level, initialState(level), 26000, { requireRelic: true });
+      if (rs.solvable && rs.optimalSteps >= (level.parSteps || 0) + 2) {
+        if (!level.mechanics.includes('relic')) level.mechanics.push('relic');
+        level.relicParSteps = rs.optimalSteps;
+        return level;
+      }
+      level.grid[ci] = prevT;
+      level.relicTile = -1;
+    }
+    return level;
   }
 
   function createLevelGenerator(options) {
@@ -1922,6 +2368,44 @@
             tier: plan.tier,
             isHandcrafted: true,
             fogRadius: plan.tier ? plan.tier.fogRadius : 3.4,
+            parSteps: solveRes.optimalSteps,
+            solutionDirs: solveRes.dirs,
+            analysis
+          });
+        }
+      };
+    }
+
+    // V9.0 Handcrafted Signature Sanctum Vaults every 5 floors from F15+ (with seeded rotation/mirror on repeat cycles!)
+    if (!customCfg && floor >= 15 && floor % 5 === 0) {
+      const vaultIdx = Math.floor((floor - 15) / 5) % HANDCRAFTED_VAULTS.length;
+      const cycleNum = Math.floor((floor - 15) / (5 * HANDCRAFTED_VAULTS.length));
+      const vDef = HANDCRAFTED_VAULTS[vaultIdx];
+      return {
+        stepOne: () => true,
+        finalize: () => {
+          const vRng = createRng(`${seedStr}::VAULT::F${floor}`);
+          // Keep first cycle in canonical orientation for Echo/Mirror clarity; rotate/mirror subsequent cycles or custom seeds!
+          const doXform = cycleNum > 0 || seedStr !== 'SANCTUM';
+          // Preserve horizontal axis for Echo vaults (mirrorX only, no 90deg rot so horizontal mirror intuition stays aligned!)
+          const isEchoVault = vDef.archetype.indexOf('echo') !== -1;
+          const rot = doXform && !isEchoVault ? randInt(vRng, 0, 3) : 0;
+          const mir = doXform ? (vRng() < 0.5) : false;
+          const rows = transformVaultRows(vDef.rows, rot, mir);
+          const meta = buildHandcraftedMeta(rows);
+          const solveRes = solveFrom(meta, initialState(meta), 80000);
+          const analysis = analyzeSolution(meta, solveRes.dirs);
+          return Object.assign(meta, {
+            floor,
+            seed: seedStr,
+            archetype: vDef.archetype,
+            title: vDef.title,
+            subtitle: vDef.subtitle,
+            tip: '',
+            tier: plan.tier,
+            isHandcrafted: true,
+            isVault: true,
+            fogRadius: plan.tier ? plan.tier.fogRadius : 3.1,
             parSteps: solveRes.optimalSteps,
             solutionDirs: solveRes.dirs,
             analysis
@@ -1989,7 +2473,7 @@
         chosen = { cand, solveRes, analysis: analyzeSolution(cand, solveRes.dirs) };
       }
 
-      return Object.assign(chosen.cand, {
+      const out = Object.assign(chosen.cand, {
         floor,
         seed: seedStr,
         archetype: plan.archetype,
@@ -2002,6 +2486,8 @@
         solutionDirs: chosen.solveRes.dirs,
         analysis: chosen.analysis
       });
+      if (!customCfg && floor >= 13) placeVerifiedRelic(out, rng);
+      return out;
     }
 
     return { stepOne, finalize };
@@ -2141,7 +2627,7 @@
       const grid = new Uint8Array(w * h);
       for (let i = 0; i < cells.length; i++) {
         const val = B64_CHARS.indexOf(cells[i]);
-        if (val < 0 || val > T.LANTERN) return null;
+        if (val < 0 || val > T.RELIC) return null;
         grid[i] = val;
       }
       const initBlocks = bStr ? bStr.split('.').map((n) => parseInt(n, 10)).filter((n) => !Number.isNaN(n) && n >= 0 && n < w * h) : [];
@@ -2163,7 +2649,7 @@
   const MazeEngine = {
     T, DX, DY, DIR_NAMES, DIFFICULTY_TIERS,
     getDifficultyTier, createRng, buildLevelMeta, initialState,
-    allPlatesCovered, allTorchesLit, isCrumbleCollapsed,
+    effectiveOneWayDir, allPlatesCovered, allTorchesLit, isCrumbleCollapsed, isCrumbleFilled, isIceMelted,
     getBlockReason, describeTile, stepState, solveFrom, analyzeSolution,
     getHintIntent, computeStars, getDailyPlans,
     getFloorPlan, generateLevel, generateLevelAsync, encodeCustomLevel, decodeCustomLevel
