@@ -8,9 +8,8 @@
 
   const BASE_PALETTES = {
     dark: {
-      bg: '#0d1117',
-      frame: '#161b22',
-      border: '#30363d',
+      bg: '#0a0e15',
+      frame: '#131a26',
       k: '#0b0e14', // Deep ink outline
       f: '#06080d', // Abyss / unexplored dark
       d: '#151c28', // Floor stone dark
@@ -49,9 +48,8 @@
       a: '#d6c4ff'  // Lilac mirror sheen
     },
     light: {
-      bg: '#ebe4d5',
-      frame: '#ded5c3',
-      border: '#b8ac95',
+      bg: '#e6decb',
+      frame: '#f4efe2',
       k: '#1f1a15',
       f: '#241e18',
       d: '#f5f0e4',
@@ -1650,7 +1648,7 @@
       this.canvas.style.height = `${side}px`;
       if (this.level) {
         const maxDim = Math.max(this.level.w, this.level.h);
-        const exactScale = Math.max(1, Math.floor(pixW / (maxDim * 16 + 2)));
+        const exactScale = Math.max(1, Math.floor(pixW / (maxDim * 16)));
         this.pixelScale = exactScale;
         this.tileSize = exactScale * 16;
         this.offsetX = Math.floor((pixW - this.tileSize * this.level.w) / 2);
@@ -1738,10 +1736,6 @@
       const animFast = Math.floor(now / 190) & 1;
       const animConv = Math.floor(now / 140) & 3;
       const fogSprite = this.themeName === 'light' ? litAtlas.sprites.fog_light : litAtlas.sprites.fog_dark;
-
-      // Pure-solid crisp 1-art-pixel frame around board (exact integer pixels, zero anti-aliasing!)
-      ctx.fillStyle = litPal.border;
-      ctx.fillRect(ox - ps, oy - ps, w * ts + ps * 2, h * ts + ps * 2);
 
       // Visibility map: 0 = unexplored pure solid fog, 1 = explored muted solid pixel atlas, 2 = brightly lit solid pixel atlas
       const visState = new Uint8Array(w * h);
@@ -1906,16 +1900,7 @@
         ctx.fillStyle = pt.color;
         ctx.fillRect(Math.round(pt.x - sz * 0.5), Math.round(pt.y - sz * 0.5), sz, sz);
       }
-
-      if (this.winFlash > 0) {
-        this.winFlash = Math.max(0, this.winFlash - dt * 2.4);
-        const fw = Math.max(ps, Math.round(this.winFlash * ps * 3));
-        ctx.fillStyle = litPal.g;
-        ctx.fillRect(ox - fw, oy - fw, w * ts + fw * 2, fw);
-        ctx.fillRect(ox - fw, oy + h * ts, w * ts + fw * 2, fw);
-        ctx.fillRect(ox - fw, oy, fw, h * ts);
-        ctx.fillRect(ox + w * ts, oy, fw, h * ts);
-      }
+      if (this.winFlash > 0) this.winFlash = Math.max(0, this.winFlash - dt * 2.4);
     }
   }
 
@@ -1961,11 +1946,11 @@
       if (rect.width < 40) return;
       this.dpr = Math.min(2, global.devicePixelRatio || 1);
       const cssW = Math.floor(rect.width);
-      const idealScale = Math.max(1, Math.floor((cssW * this.dpr) / (this.cols * 16 + 2)));
+      const idealScale = Math.max(1, Math.floor((cssW * this.dpr) / (this.cols * 16)));
       this.pixelScale = idealScale;
       this.tileSize = idealScale * 16;
-      const boardPhysW = this.cols * this.tileSize + idealScale * 2;
-      const boardPhysH = this.rows * this.tileSize + idealScale * 2;
+      const boardPhysW = this.cols * this.tileSize;
+      const boardPhysH = this.rows * this.tileSize;
       const cssH = Math.max(96, Math.round(boardPhysH / this.dpr));
       this.physW = Math.round(cssW * this.dpr);
       this.physH = Math.round(cssH * this.dpr);
@@ -2011,10 +1996,6 @@
       ctx.imageSmoothingEnabled = false;
       ctx.fillStyle = pal.bg;
       ctx.fillRect(0, 0, this.physW, this.physH);
-
-      // Crisp 1-art-pixel solid outer border
-      ctx.fillStyle = pal.border;
-      ctx.fillRect(ox - ps, oy - ps, W * ts + ps * 2, H * ts + ps * 2);
 
       const anim2 = Math.floor(now / 360) & 1;
       const animFast = Math.floor(now / 190) & 1;
@@ -2072,13 +2053,14 @@
         }
       }
 
-      // Animated lantern-bearing Explorer patrolling the central hall (cols 5..9 on row 2)
+      // Animated lantern-bearing Explorer patrolling the central hall (cols 5..9 on row 2, mirrors facing!)
       const cycle = (now / 4200) % 1;
-      const tri = cycle < 0.5 ? cycle * 2 : (1 - cycle) * 2;
+      const goingLeft = cycle >= 0.5;
+      const tri = goingLeft ? (1 - cycle) * 2 : cycle * 2;
       const exCol = 5 + easeOutCubic(tri) * 4;
       const exX = Math.round(ox + exCol * ts);
       const exY = oy + 2 * ts;
-      ctx.drawImage(sp[`explorer_${animFast}`], exX, exY, ts, ts);
+      ctx.drawImage(sp[goingLeft ? `explorer_${animFast}_l` : `explorer_${animFast}`], exX, exY, ts, ts);
     }
   }
 

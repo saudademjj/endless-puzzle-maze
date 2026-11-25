@@ -342,7 +342,7 @@
   }
 
   function showBadgeToast(def) {
-    const bgHex = save.theme === 'light' ? '#ebe4d5' : '#0d1117';
+    const bgHex = save.theme === 'light' ? '#e6decb' : '#0a0e15';
     els.badgeToastIcon.innerHTML = `<img class="px-icon" width="24" height="24" alt="" src="${renderer.getSpriteIconDataUrl(def.sprite, bgHex)}" />`;
     els.badgeToastName.textContent = def.name;
     els.badgeToast.classList.remove('hidden');
@@ -394,14 +394,14 @@
 
   function renderPixelUiIcons() {
     const isLight = save.theme === 'light';
-    const bgHex = isLight ? '#ebe4d5' : '#0d1117';
-    const floorHex = isLight ? '#f5f0e4' : '#151c28';
+    const bgHex = isLight ? '#e6decb' : '#0a0e15';
+    const tileHex = isLight ? '#e4dac3' : '#1d2738';
     const lanternUrl = renderer.getSpriteIconDataUrl('lantern_lit_0', bgHex);
     if (els.brandMark) els.brandMark.innerHTML = `<img class="px-icon" width="24" height="24" alt="" src="${lanternUrl}" />`;
     if (els.titleBrandMark) els.titleBrandMark.innerHTML = `<img class="px-icon" width="32" height="32" alt="" src="${lanternUrl}" />`;
     if (els.wsPalette) {
       els.wsPalette.innerHTML = WS_TOOLS.map((t) => {
-        const url = renderer.getSpriteIconDataUrl(t.sprite, floorHex);
+        const url = renderer.getSpriteIconDataUrl(t.sprite, tileHex);
         return `<button type="button" class="pal-btn ${t.id === wsTool ? 'active' : ''}" data-tool="${t.id}"><img class="px-icon" width="16" height="16" alt="" src="${url}" /><span>${t.label}</span></button>`;
       }).join('');
     }
@@ -411,9 +411,9 @@
   function renderModeCards() {
     if (!els.modeCardGrid) return;
     const isLight = save.theme === 'light';
-    const floorHex = isLight ? '#f5f0e4' : '#151c28';
+    const bgHex = isLight ? '#e6decb' : '#0a0e15';
     els.modeCardGrid.innerHTML = MODE_META.map((m) => {
-      const url = renderer.getSpriteIconDataUrl(m.sprite, floorHex);
+      const url = renderer.getSpriteIconDataUrl(m.sprite, bgHex);
       return `<button type="button" class="mode-card" data-launch-mode="${m.id}">
         <div class="mode-card-head">
           <div class="mode-icon-box"><img class="px-icon" width="32" height="32" alt="" src="${url}" /></div>
@@ -482,7 +482,7 @@
     const unlockedCnt = earnedBadgeCount();
     els.badgesSubtitle.textContent = `已解锁 ${unlockedCnt} / ${BADGE_DEFS.length} 枚纯实色像素勋章`;
     const isLight = save.theme === 'light';
-    const bgHex = isLight ? '#ebe4d5' : '#0d1117';
+    const bgHex = isLight ? '#e6decb' : '#0a0e15';
     els.badgesGrid.innerHTML = BADGE_DEFS.map((b) => {
       const earned = !!(save.badges && save.badges[b.id]);
       const url = renderer.getSpriteIconDataUrl(b.sprite, bgHex, !earned);
@@ -744,7 +744,7 @@
     }
     evaluateBadges();
     Audio.gameOver();
-    const bgHex = save.theme === 'light' ? '#ebe4d5' : '#0d1117';
+    const bgHex = save.theme === 'light' ? '#f5d4da' : '#33131c';
     els.runOverIcon.innerHTML = `<img class="px-icon" width="32" height="32" alt="" src="${renderer.getSpriteIconDataUrl('spring_0', bgHex)}" />`;
     els.runOverTitle.textContent = '时间耗尽 · 极速终局';
     els.runOverSub.textContent = `本局累计行进 ${blitz.totalSteps + history.length} 步`;
@@ -809,7 +809,7 @@
     }
     evaluateBadges();
     Audio.gameOver();
-    const bgHex = save.theme === 'light' ? '#ebe4d5' : '#0d1117';
+    const bgHex = save.theme === 'light' ? '#f5d4da' : '#33131c';
     els.runOverIcon.innerHTML = `<img class="px-icon" width="32" height="32" alt="" src="${renderer.getSpriteIconDataUrl('torch_unlit', bgHex)}" />`;
     els.runOverTitle.textContent = reasonTitle || '步数耗尽 · 远征止步';
     els.runOverSub.textContent = `止步于深渊第 ${ironman.floor} 层 · 累计 ${ironman.totalSteps + history.length} 步`;
@@ -890,7 +890,7 @@
       return;
     }
     const isLight = save.theme === 'light';
-    const bgHex = isLight ? '#e4dbc8' : '#21262d';
+    const bgHex = isLight ? '#e4dac3' : '#1d2738';
     const groups = [];
 
     if (currentLevel.hasParity) {
@@ -926,7 +926,7 @@
       els.worldStateBar.innerHTML = '';
     } else {
       els.worldStateBar.classList.remove('hidden');
-      els.worldStateBar.innerHTML = groups.join('<span class="ws-sep"></span>');
+      els.worldStateBar.innerHTML = groups.join('');
     }
   }
 
@@ -936,7 +936,6 @@
     const tier = currentLevel.tier || Engine.getDifficultyTier(currentLevel.floor || 1);
     els.tierBadge.textContent = tier.rank;
     els.tierBadge.style.color = tier.color;
-    els.tierBadge.style.borderColor = tier.color;
 
     if (mode === 'endless') els.floorBadge.textContent = `第 ${currentLevel.floor} 层`;
     else if (mode === 'blitz') els.floorBadge.textContent = `连破 ${blitz.streak} 关`;
@@ -977,7 +976,7 @@
     for (const k of keyDefs) {
       if ((state.keys & k.bit) !== 0) {
         const iconUrl = renderer.getSpriteIconDataUrl(k.sprite, k.bg);
-        keyHtml += `<span class="key-chip" style="color:${k.color};border-color:${k.color};background:${k.bg}"><img class="px-icon" width="16" height="16" alt="" src="${iconUrl}" /><span>${k.name}</span></span>`;
+        keyHtml += `<span class="key-chip" style="color:${k.color};background:${k.bg}"><img class="px-icon" width="16" height="16" alt="" src="${iconUrl}" /><span>${k.name}</span></span>`;
       }
     }
     els.inventoryCard.classList.toggle('hidden', !keyHtml);
