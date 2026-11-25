@@ -41,14 +41,14 @@
   const DY = [-1, 0, 1, 0];
   const DIR_NAMES = ['上', '右', '下', '左'];
 
-  // 6-Stage Difficulty Tiers
+  // 6-Stage Difficulty Tiers (Synced with 6 Pure-Solid Sanctum Biomes)
   const DIFFICULTY_TIERS = [
-    { id: 'novice',   rank: '一阶 · 初探', minFloor: 1,  maxFloor: 5,  fogRadius: 3.6, color: '#34d399', desc: '序章前五层 · 轻雾缓步，逐一熟悉基础机关' },
-    { id: 'adept',    rank: '二阶 · 破境', minFloor: 6,  maxFloor: 12, fogRadius: 3.3, color: '#38bdf8', desc: '序章进阶七层 · 掌握全部十种圣殿机关的精妙用法' },
-    { id: 'mastery',  rank: '三阶 · 联动', minFloor: 13, maxFloor: 22, fogRadius: 3.1, color: '#a78bfa', desc: '深塔初入 · 11×11 紧凑格局，双机关产生连锁奇效' },
-    { id: 'expert',   rank: '四阶 · 织阵', minFloor: 23, maxFloor: 35, fogRadius: 2.9, color: '#f59e0b', desc: '深塔中层 · 11×11~13×13 三重机关交错，步步为营' },
-    { id: 'grand',    rank: '五阶 · 秘殿', minFloor: 36, maxFloor: 50, fogRadius: 2.7, color: '#f46b7a', desc: '深塔高阶 · 13×13~15×15 多重封印复合推演' },
-    { id: 'endless',  rank: '六阶 · 无尽', minFloor: 51, maxFloor: 999999, fogRadius: 2.6, color: '#fbbf24', desc: '深塔无尽 · 全流派高阶迷局永续轮换' }
+    { id: 'novice',   rank: '一阶 · 苔石', minFloor: 1,  maxFloor: 5,  fogRadius: 3.6, color: '#34d399', desc: '苔石廊道 · 轻雾缓步，逐一熟悉基础机关' },
+    { id: 'adept',    rank: '二阶 · 寒霜', minFloor: 6,  maxFloor: 12, fogRadius: 3.3, color: '#38bdf8', desc: '寒霜冰窟 · 掌握全部十种圣殿机关的精妙用法' },
+    { id: 'mastery',  rank: '三阶 · 熔铜', minFloor: 13, maxFloor: 22, fogRadius: 3.1, color: '#f59e0b', desc: '熔铜地窖 · 模组拼构与微发现秘室初启' },
+    { id: 'expert',   rank: '四阶 · 星辉', minFloor: 23, maxFloor: 35, fogRadius: 2.9, color: '#a78bfa', desc: '星辉秘库 · 四室联动与跨机关化学反应' },
+    { id: 'grand',    rank: '五阶 · 绯红', minFloor: 36, maxFloor: 50, fogRadius: 2.7, color: '#f46b7a', desc: '绯红古坛 · 高阶多重封印与复合推演' },
+    { id: 'endless',  rank: '六阶 · 虚空', minFloor: 51, maxFloor: 999999, fogRadius: 2.6, color: '#fbbf24', desc: '虚空圣域 · 终章秘室与全流派无尽轮换' }
   ];
 
   function getDifficultyTier(floor) {
@@ -1377,12 +1377,12 @@
     ]
   };
 
-  // V9.0 Handcrafted Signature Sanctum Vaults ("六大圣殿秘室" — scheduled every 5 floors: F15, F20, F25, F30, F35, F40, rotated/mirrored F45+!)
+  // V10.0 Expanded 16-Vault Signature Sanctum Pack ("十六座手工圣殿秘室" — scheduled every 3 floors: F15, F18, F21, ..., F60, rotated/mirrored F63+!)
   const HANDCRAFTED_VAULTS = [
     {
       archetype: 'vault_echo',
       title: '圣殿秘室 · 影偶同心',
-      subtitle: '借墙错步引影偶压板点火',
+      subtitle: '微发现 · 借墙错步引影偶压板点火',
       rows: [
         '#########',
         '#...#T.*#',
@@ -1398,7 +1398,7 @@
     {
       archetype: 'vault_bridge',
       title: '圣殿秘室 · 以箱架桥',
-      subtitle: '先踏断古桥取钥，再推箱填渊搭桥',
+      subtitle: '微发现 · 踏断裂桥取钥，推箱填渊搭桥',
       rows: [
         '#########',
         '#...##1*#',
@@ -1408,6 +1408,38 @@
         '#.#######',
         '#...G.aE#',
         '#...#####',
+        '#########'
+      ]
+    },
+    {
+      archetype: 'vault_conveyor_flip',
+      title: '圣殿秘室 · 逆流翻相',
+      subtitle: '微发现 · 拉杆翻转铁栅并反转全场传送带',
+      rows: [
+        '#########',
+        '#S.B.>>1#',
+        '#####.#.#',
+        '#..A..#W#',
+        '#.#.#####',
+        '#.#.....#',
+        '#.#.###.#',
+        '#Ea....*#',
+        '#########'
+      ]
+    },
+    {
+      archetype: 'vault_flame_ice',
+      title: '圣殿秘室 · 圣火融冰',
+      subtitle: '微发现 · 借青铜圣火附魔融冰造出停驻点',
+      rows: [
+        '#########',
+        '#T.S....#',
+        '#.#######',
+        '#IIIII.1#',
+        '#III#I#*#',
+        '#IIIII..#',
+        '###I#####',
+        '#EaI#####',
         '#########'
       ]
     },
@@ -1428,34 +1460,34 @@
       ]
     },
     {
-      archetype: 'vault_conveyor_flip',
-      title: '圣殿秘室 · 逆流翻相',
-      subtitle: '拉杆翻转铁栅与全场传送带方向',
+      archetype: 'vault_spring_crate',
+      title: '圣殿秘室 · 弹簧飞箱',
+      subtitle: '推木箱踏弹簧飞越石墙，精准落入封印地秤',
       rows: [
         '#########',
-        '#S.B.>>1#',
-        '#####.#.#',
-        '#..A..#W#',
+        '#S...####',
+        '#.#X.####',
+        '#...J#O##',
         '#.#.#####',
-        '#.#.....#',
-        '#.#.###.#',
-        '#Ea....*#',
+        '#..1#..*#',
+        '###.#.#.#',
+        '#...G.aE#',
         '#########'
       ]
     },
     {
-      archetype: 'vault_flame_ice',
-      title: '圣殿秘室 · 圣火融冰',
-      subtitle: '借青铜圣火附魔融化寒冰造出停驻点',
+      archetype: 'vault_ice_stopper',
+      title: '圣殿秘室 · 冰箱借停',
+      subtitle: '推木箱滑冰借位作挡板取钥，再推箱落秤破门',
       rows: [
         '#########',
-        '#T.S....#',
-        '#.#######',
-        '#IIIII.1#',
-        '#III#I#*#',
-        '#IIIII..#',
-        '###I#####',
-        '#EaI#####',
+        '#S..#1#*#',
+        '#.#.#.#.#',
+        '#OIIIII.#',
+        '###I##I.#',
+        '#.IIIII.#',
+        '###..X..#',
+        '#EaG....#',
         '#########'
       ]
     },
@@ -1474,7 +1506,166 @@
         '#EaG#..*#',
         '#########'
       ]
+    },
+    {
+      archetype: 'vault_parity_ice',
+      title: '圣殿秘室 · 日冰调拍',
+      subtitle: '借单步滑冰翻转日月奇偶步频，穿越双轮石门',
+      rows: [
+        '#########',
+        '#S..U..1#',
+        '###.###.#',
+        '#...#...#',
+        '#.IIII#M#',
+        '#.#...#.#',
+        '#*#.C.a.#',
+        '###...#E#',
+        '#########'
+      ]
+    },
+    {
+      archetype: 'vault_phase_ice_crate',
+      title: '圣殿秘室 · 双相冰匣',
+      subtitle: '开蓝栅送木箱入冰窖，复归橙栅开启归途',
+      rows: [
+        '#########',
+        '#S..W..*#',
+        '#....#..#',
+        '#.X.AII.#',
+        '###.#II.#',
+        '#E#.#II.#',
+        '#G#B#..O#',
+        '#...#####',
+        '#########'
+      ]
+    },
+    {
+      archetype: 'vault_flame_bridge',
+      title: '圣殿秘室 · 火桥双渡',
+      subtitle: '渡裂桥引圣火融冰腾位，推箱填渊架桥返程',
+      rows: [
+        '#########',
+        '#S..#..T#',
+        '#.#.#X..#',
+        '#...C.II#',
+        '#.#.#.#.#',
+        '#...#..1#',
+        '###.#.#*#',
+        '#Ea.#...#',
+        '#########'
+      ]
+    },
+    {
+      archetype: 'vault_conveyor_crate',
+      title: '圣殿秘室 · 逆带运箱',
+      subtitle: '顺流取杆反转传送带，逆流推箱跨廊压秤',
+      rows: [
+        '#########',
+        '#S..#...#',
+        '#.#.#.X.#',
+        '#O..>>..#',
+        '###.###.#',
+        '###.#..W#',
+        '#EG.#.#*#',
+        '###.#...#',
+        '#########'
+      ]
+    },
+    {
+      archetype: 'vault_double_portal',
+      title: '圣殿秘室 · 双镜回环',
+      subtitle: '紫绿双镜串联三座孤岛，拉杆越壁回环破锁',
+      rows: [
+        '#########',
+        '#S.B.W#P#',
+        '#####.#A#',
+        '#Ea.#P#Q#',
+        '#####.#.#',
+        '#..J..#*#',
+        '#.#.###.#',
+        '#Q..1...#',
+        '#########'
+      ]
+    },
+    {
+      archetype: 'vault_echo_flame',
+      title: '圣殿秘室 · 影偶借火',
+      subtitle: '借异形隔墙微调影偶步位，遥点火盆并取回金钥',
+      rows: [
+        '#########',
+        '#S..#..T#',
+        '#.#.#.#.#',
+        '#...#..@#',
+        '#.#.#.###',
+        '#...#1..#',
+        '#F#####.#',
+        '#aE.#*..#',
+        '#########'
+      ]
+    },
+    {
+      archetype: 'vault_double_crate_bridge',
+      title: '圣殿秘室 · 双箱叠桥',
+      subtitle: '主动踏断裂桥，以一箱填渊架桥、二箱过桥落秤',
+      rows: [
+        '#########',
+        '#S...#.*#',
+        '#..X.#.##',
+        '#...C..O#',
+        '#..X.#..#',
+        '#...##.G#',
+        '#######E#',
+        '#########',
+        '#########'
+      ]
+    },
+    {
+      archetype: 'vault_grand_finale',
+      title: '圣殿终章 · 万象归一',
+      subtitle: '影偶、圣火融冰与逆流翻相合鸣的十一格终极圣殿',
+      rows: [
+        '###########',
+        '#S..#.#T.*#',
+        '#.#.#.#.#.#',
+        '#..>>W#..@#',
+        '#.#.###.#.#',
+        '#T.II1#O..#',
+        '#.#II.###.#',
+        '#A#########',
+        '#..G.F.a.E#',
+        '###########',
+        '###########'
+      ]
     }
+  ];
+
+  function isVaultFloor(floor) {
+    return floor >= 15 && floor % 3 === 0;
+  }
+
+  function getVaultDef(floor) {
+    if (!isVaultFloor(floor)) return null;
+    return HANDCRAFTED_VAULTS[Math.floor((floor - 15) / 3) % HANDCRAFTED_VAULTS.length];
+  }
+
+  // V10.0 Curated 16 Handcrafted 4x4 Micro-Puzzle Room Modules for Modular Dungeon Stitching!
+  const PUZZLE_MODULES = [
+    { id: 'm_pillar_ring',  tags: ['base'],            rows: ['....', '.#K.', '..#.', '....'] },
+    { id: 'm_gallery_z',    tags: ['base'],            rows: ['...K', '.##.', '....', 'L..#'] },
+    { id: 'm_courtyard',    tags: ['base'],            rows: ['....', '#..#', '.K..', '....'] },
+    { id: 'm_crumble_loop', tags: ['crumble'],         rows: ['.C..', '.#K.', 'C.#.', '....'] },
+    { id: 'm_crumble_hook', tags: ['crumble'],         rows: ['..C.', '.##.', '.K.C', '....'] },
+    { id: 'm_spring_vault', tags: ['spring'],          rows: ['...K', '.##.', '.J..', '....'] },
+    { id: 'm_spring_cross', tags: ['spring'],          rows: ['.K..', '###.', '.J..', '....'] },
+    { id: 'm_ice_rink',     tags: ['ice'],             rows: ['.II.', '.IK#', 'III.', '....'] },
+    { id: 'm_ice_pinball',  tags: ['ice'],             rows: ['...#', 'III.', '.IIK', '.#..'] },
+    { id: 'm_flame_ice',    tags: ['torch', 'ice'],    rows: ['T..#', '.II.', '.IK.', '....'] },
+    { id: 'm_conv_loop',    tags: ['oneway'],          rows: ['.>>.', '^#K.', '.#v.', '..<.'] },
+    { id: 'm_phase_split',  tags: ['phase'],           rows: ['.AW.', '.##.', '.BK.', '....'] },
+    { id: 'm_phase_conv',   tags: ['phase', 'oneway'], rows: ['..>W', '.##.', '.A.K', '....'] },
+    { id: 'm_crate_plate',  tags: ['blocks'],          rows: ['....', '.X..', '..#O', '....'] },
+    { id: 'm_crate_bridge', tags: ['blocks', 'crumble'], rows: ['....', '.XC.', '..#.', '..K.'] },
+    { id: 'm_parity_ice',   tags: ['parity', 'ice'],   rows: ['.U..', 'III.', '.#M.', '..K.'] }
   ];
 
   function transformVaultRows(rows, rot, mirrorX) {
@@ -1586,10 +1777,11 @@
       return Object.assign({}, intro[floor], { tier });
     }
 
-    // Handcrafted Signature Vault metadata every 5 floors from F15+ (syncs Star Atlas titles!)
-    if (floor >= 15 && floor % 5 === 0) {
-      const vDef = HANDCRAFTED_VAULTS[Math.floor((floor - 15) / 5) % HANDCRAFTED_VAULTS.length];
-      return { w: 9, h: 9, archetype: vDef.archetype, title: vDef.title, subtitle: vDef.subtitle, tip: '', tier, cfg: {} };
+    // V10.0 Handcrafted Signature Vault metadata every 3 floors from F15+ (16 distinct Vaults!)
+    if (isVaultFloor(floor)) {
+      const vDef = getVaultDef(floor);
+      const vw = vDef.rows[0].length, vh = vDef.rows.length;
+      return { w: vw, h: vh, archetype: vDef.archetype, title: vDef.title, subtitle: vDef.subtitle, tip: '', tier, isVault: true, cfg: {} };
     }
 
     // Tier III · 三阶联动 (Floors 13-22): Compact 11x11 high-synergy pairs!
@@ -1673,6 +1865,419 @@
       { slot: 1, label: '精研', w: 11, h: 11, seed: `DAILY-${dateStr}-2`, tier: DIFFICULTY_TIERS[2], ...s2 },
       { slot: 2, label: '宗师', w: 13, h: 13, seed: `DAILY-${dateStr}-3`, tier: DIFFICULTY_TIERS[4], ...s3 }
     ];
+  }
+
+  // V10.0 Modular 4-Chamber Puzzle-Room Stitching Generator (Spelunky/Zelda-style handcrafted quadrant synthesis!)
+  function buildModularCandidate(w, h, cfg, rng) {
+    if (w < 11 || h < 11 || w !== h) return null;
+    const mid = w >> 1;
+    const grid = new Uint8Array(w * h); // All WALL initially
+    const initBlocks = [];
+    const portals = {};
+
+    const numKeys = cfg.keys || 0;
+    const hasPhase = !!cfg.phase;
+    const hasOneWay = !!cfg.oneway;
+    const numCrumble = cfg.crumble || 0;
+    const hasSpring = !!cfg.spring;
+    const hasIce = !!cfg.ice;
+    const hasParity = !!cfg.parity;
+    const hasPortals = !!cfg.portals;
+    const numBlocks = cfg.blocks || 0;
+    const numTorches = cfg.torches || 0;
+    const numLanterns = cfg.lantern || 0;
+    const hasEcho = !!cfg.echo;
+
+    // Define 4 quadrants (NW=0, NE=1, SE=2, SW=3) with 4x4 module anchor flush against central cross-wall
+    const wings = [
+      { id: 0, x0: 1, y0: 1, x1: mid - 1, y1: mid - 1, mx: mid - 4, my: mid - 4 },
+      { id: 1, x0: mid + 1, y0: 1, x1: w - 2, y1: mid - 1, mx: mid + 1, my: mid - 4 },
+      { id: 2, x0: mid + 1, y0: mid + 1, x1: w - 2, y1: h - 2, mx: mid + 1, my: mid + 1 },
+      { id: 3, x0: 1, y0: mid + 1, x1: mid - 1, y1: h - 2, mx: mid - 4, my: mid + 1 }
+    ];
+
+    // Pick traversal order around the 4 wings (8 topological patterns)
+    const startQ = randInt(rng, 0, 3);
+    const stepDir = rng() < 0.5 ? 1 : 3;
+    const order = [0, 1, 2, 3].map((k) => (startQ + k * stepDir) & 3);
+    const wStart = order[0], wMid1 = order[1], wMid2 = order[2], wExit = order[3];
+
+    // Filter compatible micro-modules by enabled mechanics
+    const enabledTags = new Set(['base']);
+    if (numCrumble > 0) enabledTags.add('crumble');
+    if (hasSpring) enabledTags.add('spring');
+    if (hasIce) enabledTags.add('ice');
+    if (hasOneWay) enabledTags.add('oneway');
+    if (hasPhase) enabledTags.add('phase');
+    if (numBlocks > 0) enabledTags.add('blocks');
+    if (numTorches > 0) enabledTags.add('torch');
+    if (hasParity) enabledTags.add('parity');
+
+    const eligibleMods = PUZZLE_MODULES.filter((m) => m.tags.every((tg) => enabledTags.has(tg)));
+    const specMods = eligibleMods.filter((m) => !m.tags.includes('base'));
+    const baseMods = eligibleMods.filter((m) => m.tags.includes('base'));
+
+    // Track caps for limited resources across stitched modules
+    let crumbleUsed = 0, torchUsed = 0, switchUsed = 0, plateUsed = 0;
+    const kSlots = [[], [], [], []];
+    const lSlots = [[], [], [], []];
+    const wingFloors = [[], [], [], []];
+
+    // Stamp 1 handcrafted 4x4 module per wing + outer gallery braiding on 13x13 / 15x15
+    for (let wi = 0; wi < 4; wi++) {
+      const wing = wings[wi];
+      // On 13x13/15x15, carve clean outer ring around the 4x4 module with staggered pillars
+      if (wing.x1 - wing.x0 >= 4) {
+        for (let y = wing.y0; y <= wing.y1; y++) {
+          for (let x = wing.x0; x <= wing.x1; x++) {
+            const inMod = x >= wing.mx && x < wing.mx + 4 && y >= wing.my && y < wing.my + 4;
+            if (!inMod) {
+              const isPillar = ((x + y) & 1) === 0 && rng() < 0.28;
+              grid[y * w + x] = isPillar ? T.WALL : T.FLOOR;
+            }
+          }
+        }
+      }
+
+      // Pick module: prioritize block room once when numBlocks > 0, else varied specialized rooms!
+      let mod = null;
+      if (numBlocks > 0 && plateUsed === 0 && wi === wMid1) {
+        const blkMods = specMods.filter((m) => m.tags.includes('blocks'));
+        if (blkMods.length) mod = pick(rng, blkMods);
+      }
+      if (!mod && specMods.length && (wi !== wStart || rng() < 0.65)) {
+        const nonBlk = specMods.filter((m) => !m.tags.includes('blocks') || initBlocks.length < numBlocks);
+        if (nonBlk.length) mod = pick(rng, nonBlk);
+      }
+      if (!mod) mod = pick(rng, baseMods);
+
+      const rot = randInt(rng, 0, 3);
+      const mir = rng() < 0.5;
+      const rows = transformVaultRows(mod.rows, rot, mir);
+
+      for (let ly = 0; ly < 4; ly++) {
+        for (let lx = 0; lx < 4; lx++) {
+          const gx = wing.mx + lx, gy = wing.my + ly, idx = gy * w + gx;
+          const ch = rows[ly][lx];
+          if (ch === 'K') { grid[idx] = T.FLOOR; kSlots[wi].push(idx); }
+          else if (ch === 'L') { grid[idx] = T.FLOOR; lSlots[wi].push(idx); }
+          else if (ch === 'X') {
+            grid[idx] = T.FLOOR;
+            if (initBlocks.length < numBlocks) initBlocks.push(idx);
+          } else if (ch === 'O') {
+            if (numBlocks > 0 && plateUsed < Math.max(1, numBlocks)) { grid[idx] = T.PLATE; plateUsed++; }
+            else grid[idx] = T.FLOOR;
+          } else if (ch === 'C') {
+            if (numCrumble > 0 && crumbleUsed < Math.min(6, numCrumble)) { grid[idx] = T.CRUMBLE; crumbleUsed++; }
+            else grid[idx] = T.FLOOR;
+          } else if (ch === 'T') {
+            if (numTorches > 0 && torchUsed < Math.min(3, numTorches)) { grid[idx] = T.TORCH; torchUsed++; }
+            else grid[idx] = T.FLOOR;
+          } else if (ch === 'W') {
+            if (hasPhase) { grid[idx] = T.SWITCH; switchUsed++; }
+            else grid[idx] = T.FLOOR;
+          } else {
+            grid[idx] = PROLOGUE_CHAR_MAP[ch] !== undefined ? PROLOGUE_CHAR_MAP[ch] : T.WALL;
+          }
+        }
+      }
+
+      for (let y = wing.y0; y <= wing.y1; y++) {
+        for (let x = wing.x0; x <= wing.x1; x++) {
+          const idx = y * w + x;
+          if (grid[idx] === T.FLOOR && !initBlocks.includes(idx)) wingFloors[wi].push(idx);
+        }
+      }
+      if (wingFloors[wi].length < 3) return null;
+    }
+
+    // Helper: pick an unused objective slot or open floor inside a wing
+    const usedSpecial = new Set(initBlocks);
+    const takeSlot = (wi) => {
+      for (const s of kSlots[wi]) if (!usedSpecial.has(s) && grid[s] === T.FLOOR) { usedSpecial.add(s); return s; }
+      for (const s of lSlots[wi]) if (!usedSpecial.has(s) && grid[s] === T.FLOOR) { usedSpecial.add(s); return s; }
+      const cands = wingFloors[wi].filter((c) => !usedSpecial.has(c) && grid[c] === T.FLOOR);
+      if (!cands.length) return -1;
+      const c = pick(rng, cands);
+      usedSpecial.add(c);
+      return c;
+    };
+
+    // Helper: carve a cross-wall gateway between two adjacent quadrants (returns gateway tile idx)
+    const carveCrossGate = (qa, qb, gateTile) => {
+      const a = wings[qa], b = wings[qb];
+      const horiz = (a.y0 === b.y0); // separated vertically by midX
+      const candidates = [];
+      if (horiz) {
+        const yMin = a.y0, yMax = a.y1;
+        const leftX = mid - 1, rightX = mid + 1;
+        for (let y = yMin; y <= yMax; y++) {
+          const gIdx = y * w + mid, lIdx = y * w + leftX, rIdx = y * w + rightX;
+          const bothOpen = grid[lIdx] !== T.WALL && grid[rIdx] !== T.WALL && !initBlocks.includes(lIdx) && !initBlocks.includes(rIdx);
+          candidates.push({ gIdx, lIdx, rIdx, bothOpen });
+        }
+      } else {
+        const xMin = a.x0, xMax = a.x1;
+        const upY = mid - 1, downY = mid + 1;
+        for (let x = xMin; x <= xMax; x++) {
+          const gIdx = mid * w + x, lIdx = upY * w + x, rIdx = downY * w + x;
+          const bothOpen = grid[lIdx] !== T.WALL && grid[rIdx] !== T.WALL && !initBlocks.includes(lIdx) && !initBlocks.includes(rIdx);
+          candidates.push({ gIdx, lIdx, rIdx, bothOpen });
+        }
+      }
+      const openOnes = candidates.filter((c) => c.bothOpen);
+      const chosen = openOnes.length ? pick(rng, openOnes) : pick(rng, candidates);
+      if (grid[chosen.lIdx] === T.WALL) grid[chosen.lIdx] = T.FLOOR;
+      if (grid[chosen.rIdx] === T.WALL) grid[chosen.rIdx] = T.FLOOR;
+      grid[chosen.gIdx] = gateTile;
+      return chosen.gIdx;
+    };
+
+    // Determine direction tile from qa -> qb for one-way gateways
+    const dirTileBetween = (qa, qb) => {
+      const a = wings[qa], b = wings[qb];
+      if (a.y0 === b.y0) return a.x0 < b.x0 ? T.ONEWAY_R : T.ONEWAY_L;
+      return a.y0 < b.y0 ? T.ONEWAY_D : T.ONEWAY_U;
+    };
+
+    // Place START in wStart & EXIT in wExit
+    const startIdx = takeSlot(wStart);
+    const exitIdx = takeSlot(wExit);
+    if (startIdx < 0 || exitIdx < 0) return null;
+    grid[startIdx] = T.START;
+    grid[exitIdx] = T.EXIT;
+
+    // Choose Hub-and-Branch Zelda Backtracking topology (70%) vs 4-Wing Spine Loop (30%)!
+    // In Hub-Branch: wStart connects to wSide (adjacent) AND wMain (other adjacent, LOCKED!), forcing true backtracking!
+    const useZeldaHub = rng() < 0.72;
+    const wAdjA = (wStart + 1) & 3;
+    const wAdjB = (wStart + 3) & 3;
+    const wDiag = (wStart + 2) & 3;
+
+    if (useZeldaHub) {
+      // Reassign roles: wStart (Hub), wSide = wAdjA (Branch 1 puzzle room!), wMain = wAdjB (Locked Branch 2!), wFin = wDiag (Exit Sanctum!)
+      const wSide = rng() < 0.5 ? wAdjA : wAdjB;
+      const wMain = wSide === wAdjA ? wAdjB : wAdjA;
+      const wFin = wDiag;
+      // Relocate EXIT to wFin (diagonal from START for maximum spatial drama!)
+      grid[exitIdx] = T.FLOOR;
+      const finExit = takeSlot(wFin);
+      if (finExit < 0) return null;
+      grid[finExit] = T.EXIT;
+
+      // Ensure Switch in wSide (branch 1) when hasPhase
+      if (hasPhase && switchUsed === 0) {
+        const sw = takeSlot(wSide);
+        if (sw >= 0) { grid[sw] = T.SWITCH; switchUsed++; }
+      }
+      // Put Key 0 deep in wSide (forces full visit + backtrack through wStart!)
+      const keyDoors = [];
+      if (numKeys >= 1) {
+        const k0 = takeSlot(wSide);
+        if (k0 >= 0) { grid[k0] = T.KEY_0; keyDoors.push(T.DOOR_0); }
+      }
+      if (numKeys >= 2) {
+        const k1 = takeSlot(wMain);
+        if (k1 >= 0) { grid[k1] = T.KEY_1; keyDoors.push(T.DOOR_1); }
+      }
+      if (numKeys >= 3) {
+        const k2 = takeSlot(wFin);
+        if (k2 >= 0) { grid[k2] = T.KEY_2; keyDoors.push(T.DOOR_2); }
+      }
+      // Spread Torches across wSide & wMain (and wStart if 3 torches)
+      if (numTorches > 0) {
+        const tWings = [wSide, wMain, wStart];
+        let ti = 0;
+        while (torchUsed < Math.min(3, numTorches) && ti < 6) {
+          const ts = takeSlot(tWings[ti % tWings.length]);
+          ti++;
+          if (ts >= 0) { grid[ts] = T.TORCH; torchUsed++; }
+        }
+      }
+      // Ensure Crate + Plate in wSide or wMain when numBlocks > 0
+      if (numBlocks > 0 && initBlocks.length === 0) {
+        const bWing = wings[wSide];
+        const inner = [];
+        for (let y = bWing.y0 + 1; y <= bWing.y1 - 1; y++) {
+          for (let x = bWing.x0 + 1; x <= bWing.x1 - 1; x++) {
+            const i = y * w + x;
+            if (grid[i] === T.FLOOR && !usedSpecial.has(i)) inner.push(i);
+          }
+        }
+        if (inner.length) { const bi = pick(rng, inner); initBlocks.push(bi); usedSpecial.add(bi); }
+      }
+      if (numBlocks > 0 && plateUsed === 0 && initBlocks.length > 0) {
+        const ps = takeSlot(wSide);
+        if (ps >= 0) { grid[ps] = T.PLATE; plateUsed++; }
+      }
+
+      // Gateway 1 (wStart <-> wSide): Open / Solar / Phase B (enter branch 1 to earn first tool!)
+      let gSide = T.FLOOR;
+      if (hasParity) gSide = T.SOLAR_GATE;
+      else if (hasPhase && rng() < 0.65) gSide = T.PHASE_B;
+      carveCrossGate(wStart, wSide, gSide);
+
+      // Gateway 2 (wStart -> wMain): LOCKED by Key 0 or Phase A or Portal (visible from Start!)
+      if (hasPortals) {
+        const p1 = takeSlot(wSide), p2 = takeSlot(wMain);
+        if (p1 >= 0 && p2 >= 0) {
+          grid[p1] = T.PORTAL_A; grid[p2] = T.PORTAL_A;
+          portals[p1] = p2; portals[p2] = p1;
+        } else {
+          carveCrossGate(wStart, wMain, keyDoors[0] || (hasPhase ? T.PHASE_A : T.FLOOR));
+        }
+      } else {
+        let gMain = T.FLOOR;
+        if (keyDoors.length >= 1) gMain = keyDoors[0];
+        else if (hasPhase) gMain = T.PHASE_A;
+        else if (plateUsed > 0 && initBlocks.length > 0) gMain = T.PLATE_GATE;
+        else if (hasParity) gMain = T.LUNAR_GATE;
+        carveCrossGate(wStart, wMain, gMain);
+      }
+
+      // Gateway 3 (wMain -> wFin): Capstone Lock guarding Exit Wing!
+      let gFin = T.FLOOR;
+      if (torchUsed > 0) gFin = T.TORCH_GATE;
+      else if (plateUsed > 0 && initBlocks.length > 0) gFin = T.PLATE_GATE;
+      else if (keyDoors.length >= 2) gFin = keyDoors[1];
+      else if (hasPhase) gFin = T.PHASE_A;
+      else if (hasParity) gFin = T.LUNAR_GATE;
+      else if (keyDoors.length === 1 && hasPortals) gFin = keyDoors[0];
+      carveCrossGate(wMain, wFin, gFin);
+
+      // Optional locked secondary gate for 3-key layouts
+      if (keyDoors.length >= 3) {
+        carveCrossGate(wSide, wFin, keyDoors[2]);
+      }
+
+      if (hasEcho) {
+        const mirrorWing = wStart === 0 ? 1 : wStart === 1 ? 0 : wStart === 2 ? 3 : 2;
+        const es = takeSlot(mirrorWing);
+        if (es >= 0) grid[es] = T.ECHO_START;
+      }
+      for (let l = 0; l < Math.min(2, numLanterns); l++) {
+        const ls = takeSlot(l === 0 ? wSide : wMain);
+        if (ls >= 0) grid[ls] = T.LANTERN;
+      }
+
+      const baseDist = bfsDistances(grid, w, h, startIdx, null, portals, hasSpring)[finExit];
+      const meta = buildLevelMeta({ w, h, grid, initBlocks, baseDist: Math.max(1, baseDist) });
+      meta.isModular = true;
+      return meta;
+    }
+
+    // Ensure Phase Switch exists if hasPhase (4-Wing Spine Mode)
+    if (hasPhase && switchUsed === 0) {
+      const sw = takeSlot(rng() < 0.5 ? wStart : wMid1);
+      if (sw >= 0) { grid[sw] = T.SWITCH; switchUsed++; }
+    }
+
+    // Ensure Keys exist across earlier wings
+    const keyDoors = [];
+    if (numKeys >= 1) {
+      const k0 = takeSlot(rng() < 0.65 ? wStart : wMid1);
+      if (k0 >= 0) { grid[k0] = T.KEY_0; keyDoors.push(T.DOOR_0); }
+    }
+    if (numKeys >= 2) {
+      const k1 = takeSlot(wMid1);
+      if (k1 >= 0) { grid[k1] = T.KEY_1; keyDoors.push(T.DOOR_1); }
+    }
+    if (numKeys >= 3) {
+      const k2 = takeSlot(wMid2);
+      if (k2 >= 0) { grid[k2] = T.KEY_2; keyDoors.push(T.DOOR_2); }
+    }
+
+    // Ensure Torches up to numTorches across wStart/wMid1/wMid2
+    if (numTorches > 0) {
+      const tWings = [wStart, wMid1, wMid2];
+      let ti = 0;
+      while (torchUsed < Math.min(3, numTorches) && ti < 6) {
+        const ts = takeSlot(tWings[ti % tWings.length]);
+        ti++;
+        if (ts >= 0) { grid[ts] = T.TORCH; torchUsed++; }
+      }
+    }
+
+    // Ensure Crate + Plate if numBlocks > 0 and module didn't place one
+    if (numBlocks > 0 && initBlocks.length === 0) {
+      const bWing = wings[wMid1];
+      const inner = [];
+      for (let y = bWing.y0 + 1; y <= bWing.y1 - 1; y++) {
+        for (let x = bWing.x0 + 1; x <= bWing.x1 - 1; x++) {
+          const i = y * w + x;
+          if (grid[i] === T.FLOOR && !usedSpecial.has(i)) inner.push(i);
+        }
+      }
+      if (inner.length) { const bi = pick(rng, inner); initBlocks.push(bi); usedSpecial.add(bi); }
+    }
+    if (numBlocks > 0 && plateUsed === 0 && initBlocks.length > 0) {
+      const ps = takeSlot(wMid1);
+      if (ps >= 0) { grid[ps] = T.PLATE; plateUsed++; }
+    }
+
+    // Carve the 3 Spine Gateways with escalating locks + optional Portal isolation + optional return shortcut!
+    // Gate 1: wStart -> wMid1
+    let g1Type = T.FLOOR;
+    if (hasParity) g1Type = T.SOLAR_GATE;
+    else if (hasPhase && rng() < 0.6) g1Type = T.PHASE_B;
+    else if (hasOneWay && rng() < 0.5) g1Type = dirTileBetween(wStart, wMid1);
+    else if (numCrumble > 0 && crumbleUsed < 6 && rng() < 0.5) { g1Type = T.CRUMBLE; crumbleUsed++; }
+    carveCrossGate(wStart, wMid1, g1Type);
+
+    // Gate 2: wMid1 -> wMid2 (or Portals isolate wMid2!)
+    if (hasPortals) {
+      const p1 = takeSlot(wMid1), p2 = takeSlot(wMid2);
+      if (p1 >= 0 && p2 >= 0) {
+        grid[p1] = T.PORTAL_A; grid[p2] = T.PORTAL_A;
+        portals[p1] = p2; portals[p2] = p1;
+      } else {
+        carveCrossGate(wMid1, wMid2, keyDoors[0] || T.FLOOR);
+      }
+    } else {
+      let g2Type = T.FLOOR;
+      if (keyDoors.length >= 1) g2Type = keyDoors[0];
+      else if (hasPhase) g2Type = T.PHASE_A;
+      else if (hasParity) g2Type = T.LUNAR_GATE;
+      else if (numCrumble > 0 && crumbleUsed < 6) { g2Type = T.CRUMBLE; crumbleUsed++; }
+      carveCrossGate(wMid1, wMid2, g2Type);
+    }
+
+    // Gate 3: wMid2 -> wExit (Capstone Gate!)
+    let g3Type = T.FLOOR;
+    if (plateUsed > 0 && initBlocks.length > 0) g3Type = T.PLATE_GATE;
+    else if (torchUsed > 0) g3Type = T.TORCH_GATE;
+    else if (keyDoors.length >= 2) g3Type = keyDoors[1];
+    else if (keyDoors.length === 1 && hasPortals) g3Type = keyDoors[0];
+    else if (hasPhase) g3Type = T.PHASE_A;
+    else if (hasParity) g3Type = T.LUNAR_GATE;
+    carveCrossGate(wMid2, wExit, g3Type);
+
+    // Optional Loop-Back Shortcut (wExit <-> wStart or wMid2 <-> wStart via Portal B / Phase / OneWay) for figure-8 flow!
+    if (hasPortals && rng() < 0.65) {
+      const q1 = takeSlot(wStart), q2 = takeSlot(wMid2);
+      if (q1 >= 0 && q2 >= 0) { grid[q1] = T.PORTAL_B; grid[q2] = T.PORTAL_B; portals[q1] = q2; portals[q2] = q1; }
+    } else if ((keyDoors.length >= 3 || hasPhase || hasOneWay) && rng() < 0.65) {
+      const loopGate = keyDoors.length >= 3 ? keyDoors[2] : (hasPhase ? T.PHASE_A : dirTileBetween(wExit, wStart));
+      carveCrossGate(wExit, wStart, loopGate);
+    }
+
+    // Optional Echo Twin in horizontally mirrored wing opposite Start
+    if (hasEcho) {
+      const mirrorWing = wStart === 0 ? 1 : wStart === 1 ? 0 : wStart === 2 ? 3 : 2;
+      const es = takeSlot(mirrorWing);
+      if (es >= 0) grid[es] = T.ECHO_START;
+    }
+
+    // Place Lanterns for crisp fog rhythm
+    for (let l = 0; l < Math.min(2, numLanterns); l++) {
+      const ls = takeSlot(l === 0 ? wMid1 : wMid2);
+      if (ls >= 0) grid[ls] = T.LANTERN;
+    }
+
+    const baseDist = bfsDistances(grid, w, h, startIdx, null, portals, hasSpring)[exitIdx];
+    const meta = buildLevelMeta({ w, h, grid, initBlocks, baseDist: Math.max(1, baseDist) });
+    meta.isModular = true;
+    return meta;
   }
 
   // Constructive candidate puzzle builder supporting all 10 mechanics + Lanterns
@@ -2390,6 +2995,7 @@
     }
 
     if (steps > 54) score -= (steps - 54) * 6.0;
+    if (level.isModular && steps >= 18) score += 24;
     return score;
   }
 
@@ -2476,24 +3082,24 @@
       };
     }
 
-    // V9.0 Handcrafted Signature Sanctum Vaults every 5 floors from F15+ (with seeded rotation/mirror on repeat cycles!)
-    if (!customCfg && floor >= 15 && floor % 5 === 0) {
-      const vaultIdx = Math.floor((floor - 15) / 5) % HANDCRAFTED_VAULTS.length;
-      const cycleNum = Math.floor((floor - 15) / (5 * HANDCRAFTED_VAULTS.length));
+    // V10.0 Handcrafted Signature Sanctum Vaults every 3 floors from F15+ (16 distinct Vaults; rotated/mirrored F63+!)
+    if (!customCfg && isVaultFloor(floor)) {
+      const vaultIdx = Math.floor((floor - 15) / 3) % HANDCRAFTED_VAULTS.length;
+      const cycleNum = Math.floor((floor - 15) / (3 * HANDCRAFTED_VAULTS.length));
       const vDef = HANDCRAFTED_VAULTS[vaultIdx];
       return {
         stepOne: () => true,
         finalize: () => {
           const vRng = createRng(`${seedStr}::VAULT::F${floor}`);
-          // Keep first cycle in canonical orientation for Echo/Mirror clarity; rotate/mirror subsequent cycles or custom seeds!
+          // Keep first 16-vault cycle in canonical orientation for SANCTUM; rotate/mirror subsequent cycles or custom seeds!
           const doXform = cycleNum > 0 || seedStr !== 'SANCTUM';
           // Preserve horizontal axis for Echo vaults (mirrorX only, no 90deg rot so horizontal mirror intuition stays aligned!)
-          const isEchoVault = vDef.archetype.indexOf('echo') !== -1;
+          const isEchoVault = vDef.archetype.indexOf('echo') !== -1 || vDef.archetype === 'vault_grand_finale';
           const rot = doXform && !isEchoVault ? randInt(vRng, 0, 3) : 0;
           const mir = doXform ? (vRng() < 0.5) : false;
           const rows = transformVaultRows(vDef.rows, rot, mir);
           const meta = buildHandcraftedMeta(rows);
-          const solveRes = solveFrom(meta, initialState(meta), 80000);
+          const solveRes = solveFrom(meta, initialState(meta), 140000);
           const analysis = analyzeSolution(meta, solveRes.dirs);
           return Object.assign(meta, {
             floor,
@@ -2529,7 +3135,9 @@
     function stepOne() {
       if (attempt >= maxAttempts) return true;
       const curAttempt = attempt++;
-      const cand = buildCandidate(plan.w, plan.h, plan.cfg, rng);
+      // V10.0 Hybrid Tournament: ~70% Modular 4-Chamber Room Stitching + ~30% Organic Maze on 11x11+ boards!
+      const useModular = plan.w >= 11 && plan.h >= 11 && plan.w === plan.h && (curAttempt % 3 !== 2);
+      const cand = (useModular ? buildModularCandidate(plan.w, plan.h, plan.cfg, rng) : null) || buildCandidate(plan.w, plan.h, plan.cfg, rng);
       if (cand) {
         const solveRes = solveFrom(cand, initialState(cand), budget);
         if (solveRes.solvable) {
@@ -2752,7 +3360,7 @@
     effectiveOneWayDir, allPlatesCovered, allTorchesLit, isCrumbleCollapsed, isCrumbleFilled, isIceMelted,
     getBlockReason, describeTile, stepState, solveFrom, analyzeSolution,
     getHintIntent, computeHint, computeStars, getDailyPlans,
-    getFloorPlan, generateLevel, generateLevelAsync, encodeCustomLevel, decodeCustomLevel
+    getFloorPlan, isVaultFloor, getVaultDef, generateLevel, generateLevelAsync, encodeCustomLevel, decodeCustomLevel
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = MazeEngine;

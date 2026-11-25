@@ -552,9 +552,13 @@ button, input, select {
   display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center;
 }
 .atlas-cell:hover { background: var(--l3); }
+.atlas-cell.vault { background: var(--accent-dim); }
+.atlas-cell.vault:hover { background: var(--l3); }
+.atlas-cell.vault .atlas-floor { color: var(--accent); }
 .atlas-cell.cleared { background: var(--ok-dim); color: var(--text); }
 .atlas-cell.cleared:hover { background: var(--l3); }
 .atlas-cell.current { background: var(--accent); color: var(--accent-ink); }
+.atlas-cell.current .atlas-floor { color: var(--accent-ink); }
 .atlas-cell.current .atlas-name { color: var(--accent-ink); }
 .atlas-cell.current .atlas-stars { color: var(--accent-ink); }
 .atlas-cell.current .atlas-stars .off { color: var(--accent-dim); }

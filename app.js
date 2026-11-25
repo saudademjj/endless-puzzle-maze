@@ -11,7 +11,7 @@
   const STAR_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
 
   const MODE_META = [
-    { id: 'endless',  name: '无尽迷塔', tag: '序章、秘室与六阶深塔', sprite: 'exit_0',       desc: '十二重精巧序章引路，逢五层解锁手工圣殿秘室与可选星核，深入六阶生态深塔。' },
+    { id: 'endless',  name: '无尽迷塔', tag: '16 秘室与模组深塔',     sprite: 'exit_0',       desc: '12 重序章引路、16 座手工圣殿秘室与四室模组拼构深塔，隐藏可选星核。' },
     { id: 'blitz',    name: '极速连破', tag: '180 秒动态加时',       sprite: 'spring_0',     desc: '限时连闯动态加时；12 秒内无撤回破关触发「疾行」额外奖励。' },
     { id: 'ironman',  name: '铁人深渊', tag: '明棋精算 · 圣殿祝福',   sprite: 'torch_lit_0',  desc: '全局明棋敞开视野，步数配额一命深入，每连破 2 层择一圣殿祝福构筑流派。' },
     { id: 'daily',    name: '每日圣殿', tag: '每日三座定种试炼',     sprite: 'portal_a_0',   desc: '每日按日期生成三座主题迷局，角逐九星战绩并支持战报分享。' },
@@ -29,16 +29,18 @@
   };
 
   const BADGE_DEFS = [
-    { id: 'first_clear',    name: '初试锋芒',   sprite: 'key_0',         desc: '成功通关任意 1 座迷宫' },
-    { id: 'flawless_3',     name: '无瑕行者',   sprite: 'lantern_lit_0', desc: '累计 3 次无撤回无重来破局' },
-    { id: 'prologue_done',  name: '序章破晓',   sprite: 'exit_0',        desc: '通关主线圣殿序章第 12 层' },
-    { id: 'star_collector', name: '星辉满阶',   sprite: 'solar_closed',  desc: '主线累计收集 24 颗星辉' },
-    { id: 'relic_hunter',   name: '星核猎手',   sprite: 'relic_0',       desc: '累计收集 3 枚可选圣殿星核' },
-    { id: 'echo_master',    name: '影偶契约',   sprite: 'echo_0',        desc: '通关任意含影偶共步的关卡' },
-    { id: 'blitz_5',        name: '疾风连破',   sprite: 'spring_0',      desc: '极速连破单局连破 5 关' },
-    { id: 'ironman_3',      name: '深渊行者',   sprite: 'torch_lit_0',   desc: '铁人深渊单局突破 3 层' },
-    { id: 'daily_sweep',    name: '圣殿巡礼',   sprite: 'portal_a_0',    desc: '单日完成全部 3 座每日圣殿' },
-    { id: 'architect',      name: '迷宫筑造师', sprite: 'crate_normal',  desc: '在迷宫工坊成功验通自建关卡' }
+    { id: 'first_clear',    name: '初试锋芒',   sprite: 'key_0',            desc: '成功通关任意 1 座迷宫' },
+    { id: 'flawless_3',     name: '无瑕行者',   sprite: 'lantern_lit_0',    desc: '累计 3 次无撤回无重来破局' },
+    { id: 'prologue_done',  name: '序章破晓',   sprite: 'exit_0',           desc: '通关主线圣殿序章第 12 层' },
+    { id: 'star_collector', name: '星辉满阶',   sprite: 'solar_closed',     desc: '主线累计收集 24 颗星辉' },
+    { id: 'relic_hunter',   name: '星核猎手',   sprite: 'relic_0',          desc: '累计收集 3 枚可选圣殿星核' },
+    { id: 'echo_master',    name: '影偶契约',   sprite: 'echo_0',           desc: '通关任意含影偶共步的关卡' },
+    { id: 'vault_seeker',   name: '秘室行者',   sprite: 'portal_b_0',       desc: '通关任意 4 座手工圣殿秘室' },
+    { id: 'vault_master',   name: '巧思宗师',   sprite: 'explorer_flame_0', desc: '通关第 60 层「圣殿终章 · 万象归一」' },
+    { id: 'blitz_5',        name: '疾风连破',   sprite: 'spring_0',         desc: '极速连破单局连破 5 关' },
+    { id: 'ironman_3',      name: '深渊行者',   sprite: 'torch_lit_0',      desc: '铁人深渊单局突破 3 层' },
+    { id: 'daily_sweep',    name: '圣殿巡礼',   sprite: 'portal_a_0',       desc: '单日完成全部 3 座每日圣殿' },
+    { id: 'architect',      name: '迷宫筑造师', sprite: 'crate_normal',     desc: '在迷宫工坊成功验通自建关卡' }
   ];
 
   const BLESSING_POOL = [
@@ -243,7 +245,8 @@
   function loadSave() {
     const defaults = {
       seed: 'SANCTUM', floor: 1, highestCleared: 0,
-      stars: {}, bestSteps: {}, relics: {}, daily: {}, muted: false, theme: 'dark',
+      stars: {}, bestSteps: {}, relics: {}, vaultClears: {}, clearedFinale60: false,
+      daily: {}, muted: false, theme: 'dark',
       blitzBest: 0, ironmanBest: 0, flawlessCount: 0, totalClears: 0, echoClears: 0, badges: {}
     };
     try {
@@ -264,6 +267,8 @@
           stars,
           bestSteps: parsed.bestSteps && typeof parsed.bestSteps === 'object' ? parsed.bestSteps : {},
           relics: parsed.relics && typeof parsed.relics === 'object' ? parsed.relics : {},
+          vaultClears: parsed.vaultClears && typeof parsed.vaultClears === 'object' ? parsed.vaultClears : {},
+          clearedFinale60: !!parsed.clearedFinale60,
           badges: parsed.badges && typeof parsed.badges === 'object' ? parsed.badges : {},
           echoClears: parsed.echoClears || 0
         });
@@ -434,6 +439,8 @@
     if (totalStarsEarned() >= 24) unlockBadge('star_collector');
     if (Object.keys(save.relics || {}).length >= 3) unlockBadge('relic_hunter');
     if ((save.echoClears || 0) >= 1) unlockBadge('echo_master');
+    if (Object.keys(save.vaultClears || {}).length >= 4) unlockBadge('vault_seeker');
+    if (save.clearedFinale60) unlockBadge('vault_master');
     if ((save.blitzBest || 0) >= 5) unlockBadge('blitz_5');
     if ((save.ironmanBest || 0) >= 3) unlockBadge('ironman_3');
     const todayRec = (save.daily && save.daily[dailyDate]) || {};
@@ -524,16 +531,16 @@
       const stars = (save.stars && save.stars[key]) || 0;
       const hasRelic = !!(save.relics && save.relics[key]);
       const plan = Engine.getFloorPlan(f);
-      const isVault = f >= 15 && f % 5 === 0;
+      const isVault = Engine.isVaultFloor(f);
       const starHtml = [1, 2, 3].map((n) => `<span class="${n <= stars ? '' : 'off'}">${STAR_SVG}</span>`).join('');
-      const cls = f === curF && mode === 'endless' ? 'current' : (stars > 0 ? 'cleared' : '');
+      const cls = f === curF && mode === 'endless' ? 'current' : (stars > 0 ? 'cleared' : (isVault ? 'vault' : ''));
       const cellBg = cls === 'current'
         ? (isLight ? '#c9820e' : '#f5b951')
-        : (cls === 'cleared' ? (isLight ? '#d2ece0' : '#102a21') : (isLight ? '#e4dac3' : '#1d2738'));
+        : (cls === 'cleared' ? (isLight ? '#d2ece0' : '#102a21') : (cls === 'vault' ? (isLight ? '#eeddb8' : '#2b2213') : (isLight ? '#e4dac3' : '#1d2738')));
       const relicHtml = hasRelic
         ? `<img class="px-icon" width="12" height="12" alt="" src="${renderer.getSpriteIconDataUrl('relic_0', cellBg)}" />`
         : '';
-      const shortTitle = isVault ? plan.title.replace('圣殿秘室 · ', '') : plan.title;
+      const shortTitle = isVault ? plan.title.replace('圣殿秘室 · ', '').replace('圣殿终章 · ', '') : plan.title;
       const nameHtml = (showName || isVault) ? `<span class="atlas-name">${shortTitle}</span>` : '';
       return `<button type="button" class="atlas-cell ${cls}" data-atlas-floor="${f}">
         <span class="atlas-floor-row"><span class="atlas-floor">第 ${f} 层</span>${relicHtml}</span>
@@ -546,7 +553,7 @@
     for (let f = 1; f <= 12; f++) pHtml += buildCell(f, true);
     els.atlasPrologueGrid.innerHTML = pHtml;
 
-    const maxDeep = Math.max(40, (save.highestCleared || 0) + 6);
+    const maxDeep = Math.max(60, (save.highestCleared || 0) + 6);
     let dHtml = '';
     for (let f = 13; f <= maxDeep; f++) dHtml += buildCell(f, false);
     els.atlasDeepGrid.innerHTML = dHtml;
@@ -1563,6 +1570,13 @@
       if (gotRelic) {
         if (!save.relics) save.relics = {};
         save.relics[key] = true;
+      }
+      if (currentLevel.isVault) {
+        if (!save.vaultClears) save.vaultClears = {};
+        save.vaultClears[currentLevel.archetype || String(currentLevel.floor)] = true;
+      }
+      if (currentLevel.floor === 60 || currentLevel.archetype === 'vault_grand_finale') {
+        save.clearedFinale60 = true;
       }
       if (currentLevel.floor > (save.highestCleared || 0)) save.highestCleared = currentLevel.floor;
       writeSave(save);
