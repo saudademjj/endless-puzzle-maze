@@ -910,48 +910,148 @@
     if (!level || !startState || !dirs || !dirs.length) return null;
     let sim = startState;
     const w = level.w;
+    const previewTiles = [];
+    const previewDirs = dirs.slice(0, 3);
+    let nextTile = -1;
+    let intent = null;
+
     for (let i = 0; i < dirs.length; i++) {
       const res = stepState(level, sim, dirs[i], true);
       if (!res) break;
-      for (const ev of res.events) {
-        if (ev.type === 'key') {
-          const kn = ['金色秘钥', '青色秘钥', '绯色秘钥'][ev.keyId];
-          const dirStr = compassDirection(w, startState.p, ev.tile);
-          return { text: `下一步思路：先向${dirStr}探索，寻得${kn}。`, targetIdx: ev.tile };
-        }
-        if (ev.type === 'switch') {
-          const dirStr = compassDirection(w, startState.p, ev.tile);
-          return { text: `下一步思路：前往${dirStr}踩下相位开关，切换蓝橙门状态。`, targetIdx: ev.tile };
-        }
-        if (ev.type === 'torch') {
-          const dirStr = compassDirection(w, startState.p, ev.tile);
-          return { text: `下一步思路：前往${dirStr}点亮尚未燃起的圣火盆。`, targetIdx: ev.tile };
-        }
-        if (ev.type === 'plate_seat' || ev.type === 'plates_open') {
-          const dirStr = compassDirection(w, startState.p, ev.tile !== undefined ? ev.tile : res.state.p);
-          return { text: `下一步思路：将符文石块推向${dirStr}的圆形压板。`, targetIdx: ev.tile !== undefined ? ev.tile : res.state.p };
-        }
-        if (ev.type === 'push') {
-          const dirStr = compassDirection(w, startState.p, ev.from);
-          return { text: `下一步思路：绕至${dirStr}的符文石块后方，调整它的位置。`, targetIdx: ev.from };
-        }
-        if (ev.type === 'spring') {
-          const dirStr = compassDirection(w, startState.p, ev.from);
-          return { text: `下一步思路：借助${dirStr}的弹跳符文直接飞跃墙体障碍。`, targetIdx: ev.from };
-        }
-        if (ev.type === 'portal') {
-          const dirStr = compassDirection(w, startState.p, ev.from);
-          return { text: `下一步思路：踏入${dirStr}的镜面传送阵，前往另一侧区域。`, targetIdx: ev.from };
-        }
-        if (ev.type === 'ice' && level.hasParity) {
-          const dirStr = compassDirection(w, startState.p, res.playerPath[1] || res.state.p);
-          return { text: `下一步思路：先滑过${dirStr}的寒冰通道来调整奇偶步节拍。`, targetIdx: res.playerPath[1] || res.state.p };
+      if (i === 0) {
+        nextTile = res.playerPath.length > 1 ? res.playerPath[1] : res.state.p;
+      }
+      if (i < 3) {
+        for (let k = 1; k < res.playerPath.length; k++) {
+          const ti = res.playerPath[k];
+          if (previewTiles[previewTiles.length - 1] !== ti) previewTiles.push(ti);
         }
       }
+
+      if (!intent) {
+        for (const ev of res.events) {
+          if (ev.type === 'bridge_fill') {
+            const dirStr = compassDirection(w, startState.p, ev.tile);
+            intent = { text: `推木箱填平${dirStr}坍塌的裂木桥，铺出新通路`, targetIdx: ev.tile };
+            break;
+          }
+          if (ev.type === 'melt_ice') {
+            const dirStr = compassDirection(w, startState.p, ev.tile);
+            intent = { text: `借圣火附魔融化${dirStr}冰面并立定转折`, targetIdx: ev.tile };
+            break;
+          }
+          if (ev.type === 'flame_charge') {
+            const dirStr = compassDirection(w, startState.p, ev.tile);
+            intent = { text: `先赴${dirStr}青铜火盆引火附魔，再踏冰融化`, targetIdx: ev.tile };
+            break;
+          }
+          if (ev.type === 'key') {
+            const kn = ['金钥匙', '青钥匙', '绯钥匙'][ev.keyId];
+            const dirStr = compassDirection(w, startState.p, ev.tile);
+            const byEcho = res.state.echo >= 0 && ev.tile === res.state.echo;
+            intent = { text: byEcho ? `借影偶镜像同步，让影偶拾取${dirStr}${kn}` : `先向${dirStr}探索，寻得${kn}`, targetIdx: ev.tile };
+            break;
+          }
+          if (ev.type === 'switch') {
+            const dirStr = compassDirection(w, startState.p, ev.tile);
+            const hasConv = level.mechanics && level.mechanics.includes('oneway');
+            const byEcho = res.state.echo >= 0 && ev.tile === res.state.echo;
+            intent = {
+              text: byEcho
+                ? `借影偶镜像同步，由影偶扳动${dirStr}拉杆开关`
+                : (hasConv ? `扳动${dirStr}拉杆开关，切换铁栅并反转传送带` : `扳动${dirStr}拉杆开关，切换蓝橙铁栅`),
+              targetIdx: ev.tile
+            };
+            break;
+          }
+          if (ev.type === 'torch') {
+            const dirStr = compassDirection(w, startState.p, ev.tile);
+            const byEcho = res.state.echo >= 0 && ev.tile === res.state.echo;
+            intent = { text: byEcho ? `借影偶镜像同步，由影偶点燃${dirStr}青铜火盆` : `前往${dirStr}点燃未燃的青铜火盆`, targetIdx: ev.tile };
+            break;
+          }
+          if (ev.type === 'plate_seat' || ev.type === 'plates_open') {
+            const tIdx = ev.tile !== undefined ? ev.tile : res.state.p;
+            const dirStr = compassDirection(w, startState.p, tIdx);
+            const byEcho = res.state.echo >= 0 && tIdx === res.state.echo;
+            intent = { text: byEcho ? `借影偶镜像同步，引导影偶踏上${dirStr}地秤` : `将木箱推向${dirStr}地秤以解开齿轮门`, targetIdx: tIdx };
+            break;
+          }
+          if (ev.type === 'push') {
+            const dirStr = compassDirection(w, startState.p, ev.from);
+            intent = { text: `绕至${dirStr}木箱后方，推动并调整其位置`, targetIdx: ev.from };
+            break;
+          }
+          if (ev.type === 'spring') {
+            const dirStr = compassDirection(w, startState.p, ev.from);
+            intent = { text: `踏上${dirStr}弹簧板凌空跃过障碍`, targetIdx: ev.from };
+            break;
+          }
+          if (ev.type === 'portal') {
+            const dirStr = compassDirection(w, startState.p, ev.from);
+            intent = { text: `踏入${dirStr}拱形魔镜，穿梭至另一侧区域`, targetIdx: ev.from };
+            break;
+          }
+          if (ev.type === 'ice' && level.hasParity) {
+            const tIdx = res.playerPath[1] || res.state.p;
+            const dirStr = compassDirection(w, startState.p, tIdx);
+            intent = { text: `借${dirStr}冰面滑行调整日月奇偶节拍`, targetIdx: tIdx };
+            break;
+          }
+        }
+      }
+      if (intent && i >= 2) break;
       sim = res.state;
     }
-    const dirStr = compassDirection(w, startState.p, level.exit);
-    return { text: `前路已明：沿着${dirStr}推进，直抵圣殿出口。`, targetIdx: level.exit };
+
+    if (!intent) {
+      const dirStr = compassDirection(w, startState.p, level.exit);
+      intent = { text: `通路已开，沿${dirStr}推进直抵拱形大门`, targetIdx: level.exit };
+    }
+    return {
+      text: intent.text,
+      targetIdx: intent.targetIdx,
+      nextDir: dirs[0],
+      nextTile,
+      previewDirs,
+      previewTiles,
+      stepsLeft: dirs.length
+    };
+  }
+
+  function computeHint(level, currentState, historyStates, budget) {
+    if (!level || !currentState) return null;
+    const maxNodes = budget || 95000;
+    const curSol = solveFrom(level, currentState, maxNodes);
+    if (curSol.solvable && curSol.dirs.length > 0) {
+      return {
+        status: 'solvable',
+        dirs: curSol.dirs,
+        stepsLeft: curSol.dirs.length,
+        intent: getHintIntent(level, currentState, curSol.dirs)
+      };
+    }
+    // Current state is dead-ended: locate nearest solvable rollback point in history!
+    let rollbackSteps = -1;
+    if (historyStates && historyStates.length > 0) {
+      const n = historyStates.length;
+      const probeLimit = Math.min(n, 24);
+      for (let back = 1; back <= probeLimit; back++) {
+        const snap = historyStates[n - back];
+        const st = snap && snap.state ? snap.state : snap;
+        if (!st) continue;
+        const probe = solveFrom(level, st, 45000);
+        if (probe.solvable) {
+          rollbackSteps = back;
+          break;
+        }
+      }
+      if (rollbackSteps === -1 && n > probeLimit) {
+        const initProbe = solveFrom(level, initialState(level), 55000);
+        if (initProbe.solvable) rollbackSteps = n;
+      }
+    }
+    return { status: 'deadend', rollbackSteps };
   }
 
   function computeStars(steps, parSteps) {
@@ -2651,7 +2751,7 @@
     getDifficultyTier, createRng, buildLevelMeta, initialState,
     effectiveOneWayDir, allPlatesCovered, allTorchesLit, isCrumbleCollapsed, isCrumbleFilled, isIceMelted,
     getBlockReason, describeTile, stepState, solveFrom, analyzeSolution,
-    getHintIntent, computeStars, getDailyPlans,
+    getHintIntent, computeHint, computeStars, getDailyPlans,
     getFloorPlan, generateLevel, generateLevelAsync, encodeCustomLevel, decodeCustomLevel
   };
 

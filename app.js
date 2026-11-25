@@ -139,7 +139,13 @@
     badgeToastName: $('badgeToastName'),
     btnUndo: $('btnUndo'),
     btnReset: $('btnReset'),
+    btnHint: $('btnHint'),
     btnWaitTurn: $('btnWaitTurn'),
+    hintBanner: $('hintBanner'),
+    hintBannerIcon: $('hintBannerIcon'),
+    hintBannerText: $('hintBannerText'),
+    btnHintRollback: $('btnHintRollback'),
+    btnHintClose: $('btnHintClose'),
 
     // Sidebar panels
     inventoryCard: $('inventoryCard'),
@@ -298,6 +304,9 @@
   let replayTimer = null;
   let winDelayTimer = null;
   let toastTimer = null;
+  let hintTier = 0;
+  let lastHintRes = null;
+  let pendingRollbackSteps = 0;
 
   const blitz = {
     timeLeft: 180, streak: 0, totalSteps: 0, seed: '',
@@ -650,6 +659,11 @@
     els.titleBtnTheme.textContent = label;
     writeSave(save);
     renderPixelUiIcons();
+    if (els.hintBanner && !els.hintBanner.classList.contains('hidden')) {
+      const iconBg = save.theme === 'light' ? '#e6decb' : '#0a0e15';
+      const sp = els.hintBanner.classList.contains('deadend') ? 'crumble_broken' : 'lantern_lit_0';
+      els.hintBannerIcon.innerHTML = `<img class="px-icon" width="16" height="16" alt="" src="${renderer.getSpriteIconDataUrl(sp, iconBg)}" />`;
+    }
     if (currentLevel) updateHud();
   }
 
@@ -699,6 +713,104 @@
     if (winDelayTimer) { clearTimeout(winDelayTimer); winDelayTimer = null; }
   }
 
+  function clearHintUi() {
+    hintTier = 0;
+    lastHintRes = null;
+    pendingRollbackSteps = 0;
+    renderer.clearHint();
+    if (els.hintBanner) {
+      els.hintBanner.classList.add('hidden');
+      els.hintBanner.classList.remove('deadend');
+    }
+    if (els.btnHintRollback) els.btnHintRollback.classList.add('hidden');
+  }
+
+  function requestHint() {
+    cancelAutoWalk();
+    if (screen !== 'game' || isPaused || isGenerating || isReplaying || !currentLevel || !state || won || runOver) return;
+    if (mode === 'ironman' || (mode === 'workshop' && wsEditing)) return;
+
+    usedAssistThisFloor = true;
+    if (mode === 'blitz') blitz.stageClean = false;
+
+    const iconBg = save.theme === 'light' ? '#e6decb' : '#0a0e15';
+    if (hintTier === 1 && lastHintRes && lastHintRes.status === 'solvable' && lastHintRes.intent) {
+      hintTier = 2;
+      const intent = lastHintRes.intent;
+      const arrowMap = ['↑', '→', '↓', '←'];
+      const arrowStr = intent.previewDirs.map((d) => arrowMap[d] || '·').join(' ');
+      els.hintBannerText.textContent = `路线：${arrowStr}（距出口约 ${lastHintRes.stepsLeft} 步）· ${intent.text}`;
+      renderer.setHint({
+        tier: 2,
+        nextDir: intent.nextDir,
+        nextTile: intent.nextTile,
+        previewTiles: intent.previewTiles,
+        targetIdx: intent.targetIdx,
+        isDeadend: false
+      });
+      Audio.hint();
+      return;
+    }
+
+    const hRes = Engine.computeHint(currentLevel, state, history, 95000);
+    lastHintRes = hRes;
+
+    if (!hRes || hRes.status === 'deadend') {
+      hintTier = 1;
+      const back = hRes ? hRes.rollbackSteps : -1;
+      pendingRollbackSteps = back > 0 ? back : 0;
+      els.hintBanner.classList.add('deadend');
+      els.hintBannerIcon.innerHTML = `<img class="px-icon" width="16" height="16" alt="" src="${renderer.getSpriteIconDataUrl('crumble_broken', iconBg)}" />`;
+      els.hintBannerText.textContent = back > 0
+        ? `当前局势已成死局：撤回 ${back} 步即可恢复可解状态`
+        : '当前局势已成死局：建议按 R 重来本层';
+      els.btnHintRollback.classList.toggle('hidden', !(back > 0));
+      if (back > 0) els.btnHintRollback.textContent = `撤回 ${back} 步`;
+      els.hintBanner.classList.remove('hidden');
+      renderer.setHint({ tier: 1, isDeadend: true });
+      Audio.deadend();
+      return;
+    }
+
+    hintTier = 1;
+    pendingRollbackSteps = 0;
+    const intent = hRes.intent;
+    const dirLabel = ['上', '右', '下', '左'][intent.nextDir] || '';
+    els.hintBanner.classList.remove('deadend');
+    els.btnHintRollback.classList.add('hidden');
+    els.hintBannerIcon.innerHTML = `<img class="px-icon" width="16" height="16" alt="" src="${renderer.getSpriteIconDataUrl('lantern_lit_0', iconBg)}" />`;
+    els.hintBannerText.textContent = `下一步向「${dirLabel}」· ${intent.text}（再按 H 看 3 步路线）`;
+    els.hintBanner.classList.remove('hidden');
+    renderer.setHint({
+      tier: 1,
+      nextDir: intent.nextDir,
+      nextTile: intent.nextTile,
+      previewTiles: intent.previewTiles,
+      targetIdx: intent.targetIdx,
+      isDeadend: false
+    });
+    Audio.hint();
+  }
+
+  function rollbackToSolvable() {
+    cancelAutoWalk();
+    if (pendingRollbackSteps <= 0 || !history.length || mode === 'ironman') return;
+    const steps = Math.min(pendingRollbackSteps, history.length);
+    let prev = null;
+    for (let i = 0; i < steps; i++) {
+      prev = history.pop();
+      moveDirs.pop();
+    }
+    if (!prev) return;
+    state = prev.state;
+    if (typeof prev.trailLen === 'number') playerTrail.length = prev.trailLen;
+    won = false;
+    clearHintUi();
+    renderer.updateState(state, null);
+    Audio.undo();
+    updateHud();
+  }
+
   function setPaused(paused) {
     if (screen !== 'game' || runOver) return;
     cancelAutoWalk();
@@ -713,6 +825,7 @@
     cancelAutoWalk();
     cancelReplay();
     clearWinDelay();
+    clearHintUi();
     stopBlitzTimer();
     clearBlitzTimers();
     genTicket++;
@@ -758,6 +871,7 @@
     cancelAutoWalk();
     cancelReplay();
     clearWinDelay();
+    clearHintUi();
     currentLevel = lvl;
     state = Engine.initialState(lvl);
     history = [];
@@ -900,6 +1014,7 @@
 
   function onBlitzTimeUp() {
     cancelAutoWalk();
+    clearHintUi();
     runOver = true;
     stopBlitzTimer();
     clearBlitzTimers();
@@ -1162,6 +1277,7 @@
       els.btnReset.disabled = isWsEdit;
       els.btnWaitTurn.classList.add('hidden');
     }
+    if (els.btnHint) els.btnHint.disabled = (mode === 'ironman') || isWsEdit || won || runOver;
 
     if (mode === 'blitz') {
       updateBlitzHud();
@@ -1317,6 +1433,7 @@
       trailLen: playerTrail.length
     });
     moveDirs.push(dir);
+    clearHintUi();
     state = res.state;
     if (res.playerPath && res.playerPath.length > 1) {
       for (let i = 1; i < res.playerPath.length; i++) playerTrail.push(res.playerPath[i]);
@@ -1394,6 +1511,7 @@
   function onVictory() {
     cancelAutoWalk();
     cancelReplay();
+    clearHintUi();
     won = true;
     const steps = history.length;
     const par = currentLevel.parSteps;
@@ -1523,6 +1641,7 @@
     cancelAutoWalk();
     cancelReplay();
     clearWinDelay();
+    clearHintUi();
     if (screen !== 'game' || isPaused || isGenerating || runOver || !currentLevel || !history.length) return;
     if (mode === 'workshop' && wsEditing) return;
     if (mode === 'ironman') {
@@ -1550,6 +1669,7 @@
     cancelAutoWalk();
     cancelReplay();
     clearWinDelay();
+    clearHintUi();
     if (screen !== 'game' || isPaused || isGenerating || runOver || !currentLevel) return;
     if (mode === 'ironman' || (mode === 'workshop' && wsEditing)) return;
     usedAssistThisFloor = true;
@@ -1607,6 +1727,7 @@
   }
 
   function syncWorkshopPreview() {
+    clearHintUi();
     const customTitle = (els.wsTitleInput && els.wsTitleInput.value.trim()) || '自建迷宫';
     const meta = Engine.buildLevelMeta({ w: wsW, h: wsH, grid: new Uint8Array(wsGrid), initBlocks: wsBlocks.slice(), baseDist: 1 });
     currentLevel = Object.assign(meta, {
@@ -1786,6 +1907,7 @@
     cancelAutoWalk();
     cancelReplay();
     clearWinDelay();
+    clearHintUi();
     stopBlitzTimer();
     clearBlitzTimers();
     genTicket++;
@@ -1856,6 +1978,7 @@
     else if (k === ' ' && mode === 'ironman' && ironman.waitLeft > 0) { e.preventDefault(); attemptMove(-1, false); }
     else if (k === 'z' || k === 'backspace') { e.preventDefault(); undoMove(); }
     else if (k === 'r') { e.preventDefault(); resetLevel(); }
+    else if (k === 'h') { e.preventDefault(); requestHint(); }
     else if (k === 'f' && mode !== 'ironman') { e.preventDefault(); els.btnFog.click(); }
   });
   window.addEventListener('keyup', () => { lastMovePauseRepeat = false; });
@@ -1937,6 +2060,9 @@
   // Gameplay Buttons
   els.btnUndo.addEventListener('click', undoMove);
   els.btnReset.addEventListener('click', resetLevel);
+  els.btnHint.addEventListener('click', requestHint);
+  els.btnHintClose.addEventListener('click', () => { Audio.uiClick(); clearHintUi(); });
+  els.btnHintRollback.addEventListener('click', rollbackToSolvable);
   els.btnWaitTurn.addEventListener('click', () => { attemptMove(-1, false); });
   els.btnFog.addEventListener('click', () => { if (mode === 'ironman') return; Audio.uiClick(); setFogState(!userFogPref); });
   els.btnTrail.addEventListener('click', () => {

@@ -1559,6 +1559,7 @@
       this.particles = [];
       this.causalPulses = [];
       this.winTrailAnim = null;
+      this.hintData = null;
       this.ambientAcc = 0;
       this.winFlash = 0;
       this.lastFrame = performance.now();
@@ -1647,6 +1648,7 @@
       this.particles = [];
       this.causalPulses = [];
       this.winTrailAnim = null;
+      this.hintData = null;
       this.winFlash = 0;
       if (state) {
         this.revealFogAround(state.p, level.fogRadius || 3.2);
@@ -1719,6 +1721,55 @@
     triggerWinTrail(pathIndices) {
       if (!pathIndices || pathIndices.length < 2) return;
       this.winTrailAnim = { path: pathIndices.slice(), startTime: performance.now(), duration: 420 };
+    }
+
+    clearHint() {
+      this.hintData = null;
+    }
+
+    setHint(data) {
+      this.hintData = data ? Object.assign({}, data, { startTime: performance.now() }) : null;
+      if (!this.level || !this.state || !data) return;
+      const pal = this._ensureThemeAtlas(this.themeName, this.biomeId).lit.palette;
+      if (data.isDeadend) {
+        this.spawnRipple(this.state.p, pal.R, this.tileSize * 1.15);
+      } else if (data.targetIdx >= 0 && data.targetIdx !== this.state.p) {
+        this.spawnCausalPulses(this.state.p, [data.targetIdx], pal.G);
+      }
+    }
+
+    _drawPixelChevron(ctx, cx, cy, ps, dir, colOuter, colInner) {
+      const pts = dir === 0
+        ? [[0,-2],[-1,-1],[0,-1],[1,-1],[-2,0],[-1,0],[1,0],[2,0],[-2,1],[2,1]]
+        : dir === 2
+        ? [[0,2],[-1,1],[0,1],[1,1],[-2,0],[-1,0],[1,0],[2,0],[-2,-1],[2,-1]]
+        : dir === 1
+        ? [[2,0],[1,-1],[1,0],[1,1],[0,-2],[0,-1],[0,1],[0,2],[-1,-2],[-1,2]]
+        : [[-2,0],[-1,-1],[-1,0],[-1,1],[0,-2],[0,-1],[0,1],[0,2],[1,-2],[1,2]];
+      const bx = Math.round(cx - ps * 0.5);
+      const by = Math.round(cy - ps * 0.5);
+      ctx.fillStyle = colOuter;
+      for (const [dx, dy] of pts) ctx.fillRect(bx + dx * ps, by + dy * ps, ps, ps);
+      ctx.fillStyle = colInner;
+      ctx.fillRect(bx, by, ps, ps);
+    }
+
+    _drawCornerReticle(ctx, px, py, ts, ps, col) {
+      const len = ps * 3;
+      const ins = ps;
+      ctx.fillStyle = col;
+      // Top-left
+      ctx.fillRect(px + ins, py + ins, len, ps);
+      ctx.fillRect(px + ins, py + ins, ps, len);
+      // Top-right
+      ctx.fillRect(px + ts - ins - len, py + ins, len, ps);
+      ctx.fillRect(px + ts - ins - ps, py + ins, ps, len);
+      // Bottom-left
+      ctx.fillRect(px + ins, py + ts - ins - ps, len, ps);
+      ctx.fillRect(px + ins, py + ts - ins - len, ps, len);
+      // Bottom-right
+      ctx.fillRect(px + ts - ins - len, py + ts - ins - ps, len, ps);
+      ctx.fillRect(px + ts - ins - ps, py + ts - ins - len, ps, len);
     }
 
     updateState(state, moveResult) {
@@ -2215,6 +2266,40 @@
         const baseEx = st.flame ? 'explorer_flame' : 'explorer';
         const exKey = this.facing < 0 ? `${baseEx}_${animFast}_l` : `${baseEx}_${animFast}`;
         ctx.drawImage(litAtlas.sprites[exKey], exX, exY, ts, ts);
+      }
+
+      // Pass 3.5: On-Demand Pure-Solid Pixel Hint Guidance (Visible even across fog!)
+      if (this.hintData && !this.workshopMode && !this.hintData.isDeadend) {
+        const pulse = Math.floor((now - this.hintData.startTime) / 300) & 1;
+        const colMain = pulse ? litPal.G : litPal.g;
+        const colSub = pulse ? litPal.g : litPal.O;
+
+        if (this.hintData.tier >= 2 && this.hintData.previewTiles && this.hintData.previewTiles.length > 0) {
+          for (let k = 0; k < this.hintData.previewTiles.length; k++) {
+            const ti = this.hintData.previewTiles[k];
+            if (ti === st.p) continue;
+            const c = this.tileCenter(ti);
+            const sz = ps * 4;
+            ctx.fillStyle = colMain;
+            ctx.fillRect(Math.round(c.x + shakeX - sz * 0.5), Math.round(c.y + shakeY - sz * 0.5), sz, sz);
+            ctx.fillStyle = litPal.bg;
+            ctx.fillRect(Math.round(c.x + shakeX - ps), Math.round(c.y + shakeY - ps), ps * 2, ps * 2);
+          }
+        }
+
+        if (this.hintData.nextTile >= 0 && this.hintData.nextDir >= 0) {
+          const nc = this.tileCenter(this.hintData.nextTile);
+          const nudge = pulse ? ps : 0;
+          const ax = nc.x + shakeX + this.engine.DX[this.hintData.nextDir] * nudge;
+          const ay = nc.y + shakeY + this.engine.DY[this.hintData.nextDir] * nudge;
+          this._drawPixelChevron(ctx, ax, ay, ps, this.hintData.nextDir, colMain, colSub);
+        }
+
+        if (this.hintData.targetIdx >= 0 && this.hintData.targetIdx !== st.p) {
+          const tx = this.hintData.targetIdx % w;
+          const ty = (this.hintData.targetIdx - tx) / w;
+          this._drawCornerReticle(ctx, ox + tx * ts, oy + ty * ts, ts, ps, colMain);
+        }
       }
 
       // Pass 4: Pure-Solid Victory Trail Pulse, Cross-Fog Causal Comets, Ripples & Sparks

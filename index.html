@@ -180,6 +180,18 @@
           </div>
         </div>
 
+        <!-- On-Demand Stuck Hint Bar (Hidden until player asks for guidance) -->
+        <div id="hintBanner" class="hint-banner hidden" role="status" aria-live="polite">
+          <div class="hint-banner-main">
+            <div id="hintBannerIcon" class="hint-icon-box" aria-hidden="true"></div>
+            <span id="hintBannerText" class="hint-text"></span>
+          </div>
+          <div class="hint-banner-actions">
+            <button id="btnHintRollback" class="btn btn-primary hidden" type="button">撤回至可解</button>
+            <button id="btnHintClose" class="btn" type="button" aria-label="关闭启示">×</button>
+          </div>
+        </div>
+
         <div class="stage-controls">
           <div class="control-group">
             <button id="btnUndo" class="btn btn-ic" type="button">
@@ -189,6 +201,10 @@
             <button id="btnReset" class="btn btn-ic" type="button">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
               <span>重来 (R)</span>
+            </button>
+            <button id="btnHint" class="btn btn-ic" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+              <span>启示 (H)</span>
             </button>
             <button id="btnWaitTurn" class="btn hidden" type="button">调拍 (Space)</button>
           </div>
@@ -419,6 +435,7 @@
         <div class="keybind-row"><span>触控与鼠标</span><kbd>滑动 / 点选已探明路径</kbd></div>
         <div class="keybind-row"><span>撤回一步</span><kbd>Z / Backspace</kbd></div>
         <div class="keybind-row"><span>重置本层（保留记忆）</span><kbd>R</kbd></div>
+        <div class="keybind-row"><span>卡关启示（连按加深）</span><kbd>H</kbd></div>
         <div class="keybind-row"><span>原位调拍（祝福激活时）</span><kbd>Space</kbd></div>
         <div class="keybind-row"><span>切换迷雾</span><kbd>F</kbd></div>
         <div class="keybind-row"><span>暂停与菜单</span><kbd>Esc</kbd></div>

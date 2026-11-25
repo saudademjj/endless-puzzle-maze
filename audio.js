@@ -160,6 +160,14 @@
     badgeUnlock() {
       [587.33, 739.99, 880, 1174.66].forEach((n, i) => this.tone(n, 0.22, 'triangle', 0.055, i * 0.065));
     }
+    hint() {
+      this.tone(659.25, 0.14, 'triangle', 0.045, 0);
+      this.tone(987.77, 0.2, 'sine', 0.042, 0.065);
+    }
+    deadend() {
+      this.tone(220, 0.14, 'triangle', 0.055, 0, 196);
+      this.tone(174.61, 0.2, 'triangle', 0.052, 0.09, 146.83);
+    }
     gameOver() {
       const notes = [392, 349.23, 311.13, 261.63];
       notes.forEach((n, i) => this.tone(n, 0.24, 'triangle', 0.058, i * 0.1));

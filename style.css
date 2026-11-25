@@ -443,7 +443,7 @@ button, input, select {
 
 .canvas-wrap {
   position: relative; width: 100%; max-width: 100%; min-width: 0;
-  aspect-ratio: 1 / 1; max-height: min(70vh, 640px);
+  aspect-ratio: 1 / 1; max-height: min(63vh, 550px);
   display: flex; align-items: center; justify-content: center;
   background: var(--l0); overflow: hidden; touch-action: none;
 }
@@ -455,6 +455,21 @@ button, input, select {
   background: var(--l1); border-radius: var(--r);
 }
 .control-group { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.hint-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 10px; border-radius: var(--r);
+  background: var(--l2); color: var(--text);
+}
+.hint-banner.deadend { background: var(--danger-dim); }
+.hint-banner-main { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+.hint-icon-box {
+  width: 24px; height: 24px; border-radius: var(--r);
+  background: var(--l0); display: grid; place-items: center; flex-shrink: 0; overflow: hidden;
+}
+.hint-text { font-size: 12.5px; line-height: 1.4; color: var(--text); }
+.hint-banner.deadend .hint-text { color: var(--danger); font-weight: 600; }
+.hint-banner-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 
 /* ==================== OVERLAYS & MODALS (ZERO BORDERS) ==================== */
 .overlay-banner {
