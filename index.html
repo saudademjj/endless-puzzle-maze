@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="无尽迷塔 — 纯实色 16×16 像素画逻辑解密迷宫，内置无尽登塔、极速连破、铁人深渊、每日圣殿、自由定制与迷宫工坊六大模式。" />
+  <title>无尽迷塔 — 纯实色像素逻辑解密迷宫</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ==================== WELCOME / TITLE SCREEN ==================== -->
+  <div id="screenTitle" class="title-screen">
+    <div class="title-shell">
+      <header class="title-topbar">
+        <div class="title-edition">无尽迷塔 · 像素解密版</div>
+        <div class="icon-actions">
+          <button id="titleBtnFog" class="btn" type="button">迷雾：开</button>
+          <button id="titleBtnMute" class="btn" type="button">音效</button>
+          <button id="titleBtnTheme" class="btn" type="button">白昼</button>
+          <button id="titleBtnControls" class="btn" type="button">键位</button>
+        </div>
+      </header>
+
+      <section class="title-hero">
+        <div class="diorama-wrap">
+          <canvas id="titleDiorama"></canvas>
+        </div>
+
+        <div class="hero-identity">
+          <div id="titleBrandMark" class="brand-mark brand-mark-lg" aria-hidden="true"></div>
+          <div class="hero-text">
+            <h1 class="hero-title">无尽迷塔</h1>
+            <p class="hero-sub">纯实色像素逻辑解密迷宫 · 迷雾深塔 · 六大玩法模式</p>
+          </div>
+        </div>
+
+        <div class="hero-cta-row">
+          <button id="btnStartCampaign" class="btn btn-primary btn-lg" type="button">开始冒险 · 第 1 层</button>
+          <button id="btnQuickBlitz" class="btn btn-lg" type="button">极速连破</button>
+          <button id="btnQuickIronman" class="btn btn-lg" type="button">铁人深渊</button>
+        </div>
+
+        <div class="record-bar" aria-label="冒险纪录">
+          <div class="record-item">
+            <span class="record-label">主线最高层</span>
+            <strong id="recHighest" class="record-val">尚未破层</strong>
+          </div>
+          <div class="record-item">
+            <span class="record-label">累计星辉</span>
+            <strong id="recStars" class="record-val">0</strong>
+          </div>
+          <div class="record-item">
+            <span class="record-label">极速连破纪录</span>
+            <strong id="recBlitz" class="record-val">0 关</strong>
+          </div>
+          <div class="record-item">
+            <span class="record-label">铁人深渊纪录</span>
+            <strong id="recIronman" class="record-val">0 层</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="mode-section" aria-label="选择游戏模式">
+        <div class="section-heading">
+          <span>选择冒险模式</span>
+          <span class="section-meta">6 种玩法 · 默认迷雾 · 纯粹解密</span>
+        </div>
+        <div id="modeCardGrid" class="mode-cards-grid"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ==================== IN-GAME SCREEN ==================== -->
+  <div id="screenGame" class="app-shell hidden">
+    <header class="topbar">
+      <div class="brand">
+        <button id="btnOpenPause" class="btn" type="button" aria-label="暂停菜单">菜单</button>
+        <button id="btnBackTitle" class="brand-btn" type="button" title="返回欢迎大厅">
+          <div id="brandMark" class="brand-mark" aria-hidden="true"></div>
+          <span class="brand-title">无尽迷塔</span>
+        </button>
+      </div>
+
+      <nav class="mode-tabs" aria-label="游玩模式">
+        <button id="tabEndless" class="tab-btn active" type="button">无尽迷塔</button>
+        <button id="tabBlitz" class="tab-btn" type="button">极速连破</button>
+        <button id="tabIronman" class="tab-btn" type="button">铁人深渊</button>
+        <button id="tabDaily" class="tab-btn" type="button">每日圣殿</button>
+        <button id="tabCustom" class="tab-btn" type="button">自由定制</button>
+        <button id="tabWorkshop" class="tab-btn" type="button">迷宫工坊</button>
+      </nav>
+
+      <div class="icon-actions">
+        <button id="btnFog" class="btn" type="button">迷雾：开</button>
+        <button id="btnTrail" class="btn" type="button">足迹：开</button>
+        <button id="btnMute" class="btn" type="button">音效</button>
+        <button id="btnTheme" class="btn" type="button">白昼</button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <section class="stage-card">
+        <div class="stage-header">
+          <div class="floor-title-wrap">
+            <span id="tierBadge" class="tier-pill">一阶 · 初探</span>
+            <span id="floorBadge" class="floor-badge">第 1 层</span>
+            <span id="floorName" class="floor-name">初见金钥</span>
+          </div>
+          <div class="hud-pills">
+            <span id="blitzTimerPill" class="pill pill-timer hidden">03:00</span>
+            <span id="blitzBonusPill" class="pill pill-bonus hidden">+20秒</span>
+            <span id="ironmanLeftPill" class="pill pill-danger hidden">剩余 20 步</span>
+            <span id="stepReadout" class="pill">步数 0</span>
+            <span id="starReadout" class="pill pill-star">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <span id="starCountText">0</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="mazeCanvas"></canvas>
+
+          <!-- Victory Overlay -->
+          <div id="winOverlay" class="overlay-banner">
+            <div class="win-card">
+              <div id="winStars" class="win-stars" aria-label="星级评价"></div>
+              <h3 id="winTitle">抵达出口</h3>
+              <div class="win-stats">
+                <span id="winSteps"></span>
+              </div>
+              <div class="win-actions">
+                <button id="btnReplayFloor" class="btn" type="button">重玩本层</button>
+                <button id="btnNextFloor" class="btn btn-primary" type="button">下一层 →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Run Over Overlay (Blitz Time-Up / Ironman Defeat) -->
+          <div id="runOverOverlay" class="overlay-banner">
+            <div class="win-card win-card-alert">
+              <div id="runOverIcon" class="run-over-icon" aria-hidden="true"></div>
+              <h3 id="runOverTitle">远征结束</h3>
+              <div id="runOverSub" class="run-over-sub"></div>
+              <div class="run-over-stats">
+                <div class="ro-stat">
+                  <span>本局战绩</span>
+                  <strong id="runOverScore">0</strong>
+                </div>
+                <div class="ro-stat">
+                  <span>历史纪录</span>
+                  <strong id="runOverBest">0</strong>
+                </div>
+              </div>
+              <div class="win-actions">
+                <button id="btnRunRetry" class="btn btn-primary" type="button">再来一局</button>
+                <button id="btnRunHome" class="btn" type="button">返回大厅</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pause Overlay -->
+          <div id="pauseOverlay" class="overlay-banner">
+            <div class="win-card">
+              <h3 class="pause-title">游戏暂停</h3>
+              <div id="pauseModeLabel" class="pause-sub">无尽迷塔</div>
+              <div class="pause-actions">
+                <button id="btnPauseResume" class="btn btn-primary" type="button">继续游戏 (Esc)</button>
+                <button id="btnPauseRestart" class="btn" type="button">重新开始</button>
+                <button id="btnPauseControls" class="btn" type="button">操作键位</button>
+                <button id="btnPauseHome" class="btn" type="button">返回欢迎大厅</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-controls">
+          <div class="control-group">
+            <button id="btnUndo" class="btn btn-ic" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+              <span>撤回 (Z)</span>
+            </button>
+            <button id="btnReset" class="btn btn-ic" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              <span>重来 (R)</span>
+            </button>
+          </div>
+          <div class="dpad" aria-label="方向控制">
+            <div></div>
+            <button type="button" data-dir="0" aria-label="上">↑</button>
+            <div></div>
+            <button type="button" data-dir="3" aria-label="左">←</button>
+            <button type="button" data-dir="2" aria-label="下">↓</button>
+            <button type="button" data-dir="1" aria-label="右">→</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-col">
+        <!-- Carried Keys Inventory Only (Zero Hints!) -->
+        <section id="inventoryCard" class="panel-card hidden">
+          <div class="panel-title">随身钥匙</div>
+          <div id="keySlots" class="key-slots"></div>
+        </section>
+
+        <!-- Endless Mode Panel -->
+        <section id="panelEndless" class="panel-card">
+          <div class="panel-title">
+            <span>圣殿阶梯</span>
+            <span id="highestReadout" class="accent-label">尚未破层</span>
+          </div>
+          <div id="tierGrid" class="tier-grid"></div>
+          <div class="form-grid divider-top">
+            <div class="field-row">
+              <span>前往层数</span>
+              <div class="inline-group">
+                <button id="btnFloorPrev" class="btn" type="button" aria-label="上一层">‹</button>
+                <input id="floorJumpInput" type="number" min="1" value="1" class="num-input" />
+                <button id="btnFloorNext" class="btn" type="button" aria-label="下一层">›</button>
+                <button id="btnFloorJump" class="btn" type="button">前往</button>
+              </div>
+            </div>
+            <div class="field-row">
+              <span>世界种子</span>
+              <input id="seedInput" type="text" value="SANCTUM" />
+            </div>
+            <div class="inline-row">
+              <button id="btnApplySeed" class="btn flex-1" type="button">切换种子</button>
+              <button id="btnRandSeed" class="btn btn-primary flex-1" type="button">随机新塔</button>
+            </div>
+            <button id="btnBackCampaign" class="btn hidden" type="button">返回圣殿主线</button>
+          </div>
+        </section>
+
+        <!-- Blitz Time-Attack Panel -->
+        <section id="panelBlitz" class="panel-card hidden">
+          <div class="panel-title">
+            <span>极速连破</span>
+            <span id="blitzBestReadout" class="accent-label">纪录 0 关</span>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-box">
+              <span>本局连破</span>
+              <strong id="blitzStreakVal">0 关</strong>
+            </div>
+            <div class="stat-box">
+              <span>剩余时间</span>
+              <strong id="blitzTimeVal">03:00</strong>
+            </div>
+          </div>
+          <div class="sub-desc">初始 180 秒倒计时，每抵达一座出口立即进入下一层并奖励 +20 秒，难度逐层递增。</div>
+          <button id="btnRestartBlitz" class="btn btn-primary" type="button">开启新一局极速连破</button>
+        </section>
+
+        <!-- Ironman Abyss Panel -->
+        <section id="panelIronman" class="panel-card hidden">
+          <div class="panel-title">
+            <span>铁人深渊</span>
+            <span id="ironmanBestReadout" class="accent-label">纪录 0 层</span>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-box">
+              <span>当前深入</span>
+              <strong id="ironmanFloorVal">第 1 层</strong>
+            </div>
+            <div class="stat-box">
+              <span>本层余步</span>
+              <strong id="ironmanBudgetVal">20 步</strong>
+            </div>
+          </div>
+          <div class="sub-desc">铁人法则：全程禁止撤回与重置本层，每层限额步数耗尽即宣告远征终结。</div>
+          <button id="btnRestartIronman" class="btn btn-primary" type="button">开启新一轮深渊远征</button>
+        </section>
+
+        <!-- Daily Sanctum Panel -->
+        <section id="panelDaily" class="panel-card hidden">
+          <div class="panel-title">
+            <span>每日圣殿</span>
+            <span id="dailyDateLabel" class="accent-label"></span>
+          </div>
+          <div id="dailySlotList" class="daily-list"></div>
+          <div class="inline-row">
+            <button id="btnCopyDaily" class="btn btn-primary flex-1" type="button">复制今日战绩</button>
+          </div>
+          <div id="dailyShareStatus" class="sub-desc"></div>
+        </section>
+
+        <!-- Custom Lab Panel -->
+        <section id="panelCustom" class="panel-card hidden">
+          <div class="panel-title">自由定制</div>
+          <div id="custPresetGrid" class="tier-grid five-col"></div>
+          <div class="form-grid">
+            <div class="field-row">
+              <span>棋盘尺寸</span>
+              <select id="custSize">
+                <option value="7">7 × 7</option>
+                <option value="9">9 × 9</option>
+                <option value="11" selected>11 × 11</option>
+                <option value="13">13 × 13</option>
+                <option value="15">15 × 15</option>
+              </select>
+            </div>
+            <div class="field-row">
+              <span>金属钥匙</span>
+              <select id="custKeys">
+                <option value="0">不启用</option>
+                <option value="1" selected>1 把</option>
+                <option value="2">2 把</option>
+                <option value="3">3 把</option>
+              </select>
+            </div>
+            <div class="field-row">
+              <span>裂木桥</span>
+              <select id="custCrumble">
+                <option value="0" selected>不启用</option>
+                <option value="3">3 块</option>
+                <option value="4">4 块</option>
+                <option value="5">5 块</option>
+              </select>
+            </div>
+            <div class="field-row">
+              <span>青铜火盆</span>
+              <select id="custTorches">
+                <option value="0" selected>不启用</option>
+                <option value="2">2 座</option>
+                <option value="3">3 座</option>
+              </select>
+            </div>
+            <div class="field-row">
+              <span>木箱</span>
+              <select id="custBlocks">
+                <option value="0" selected>不启用</option>
+                <option value="1">1 个</option>
+                <option value="2">2 个</option>
+              </select>
+            </div>
+            <div class="check-grid">
+              <label class="check-pill"><input id="custPhase" type="checkbox" checked /> 拉杆铁栅</label>
+              <label class="check-pill"><input id="custOneway" type="checkbox" /> 传送带</label>
+              <label class="check-pill"><input id="custPortals" type="checkbox" /> 拱形魔镜</label>
+              <label class="check-pill"><input id="custSpring" type="checkbox" checked /> 弹簧板</label>
+              <label class="check-pill"><input id="custIce" type="checkbox" /> 冰面</label>
+              <label class="check-pill"><input id="custParity" type="checkbox" /> 日月石门</label>
+            </div>
+            <div class="field-row">
+              <span>盘面种子</span>
+              <div class="inline-group">
+                <input id="custSeed" type="text" placeholder="自动生成" class="seed-short" />
+                <button id="btnCustRandSeed" class="btn btn-ic" type="button">换签</button>
+              </div>
+            </div>
+            <button id="btnGenCustom" class="btn btn-primary" type="button">筑造新迷宫</button>
+          </div>
+        </section>
+
+        <!-- Workshop Editor Panel -->
+        <section id="panelWorkshop" class="panel-card hidden">
+          <div class="panel-title">迷宫工坊</div>
+          <div class="form-grid">
+            <div class="field-row">
+              <span>关卡名称</span>
+              <input id="wsTitleInput" type="text" maxlength="18" placeholder="自定义名称" />
+            </div>
+            <div class="field-row">
+              <span>画布尺寸</span>
+              <select id="wsSize">
+                <option value="7">7 × 7</option>
+                <option value="9">9 × 9</option>
+                <option value="11" selected>11 × 11</option>
+                <option value="13">13 × 13</option>
+                <option value="15">15 × 15</option>
+              </select>
+            </div>
+            <div id="wsPalette" class="palette-grid"></div>
+            <div class="inline-row">
+              <button id="btnWsVerify" class="btn flex-1" type="button">检验通达</button>
+              <button id="btnWsPlay" class="btn btn-primary flex-1" type="button">亲自试玩</button>
+              <button id="btnWsEdit" class="btn btn-primary flex-1 hidden" type="button">返回绘制</button>
+            </div>
+            <div class="inline-row">
+              <button id="btnWsRandom" class="btn flex-1" type="button">生成底图</button>
+              <button id="btnWsClear" class="btn flex-1" type="button">清空画布</button>
+            </div>
+            <div class="inline-row">
+              <button id="btnWsCopy" class="btn flex-1" type="button">复制分享码</button>
+              <button id="btnWsImport" class="btn flex-1" type="button">载入分享码</button>
+            </div>
+            <input id="wsCodeInput" type="text" placeholder="粘贴分享码" class="code-input" />
+            <div id="wsStatus" class="sub-desc"></div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ==================== CONTROLS MODAL (Pure Solid, Zero Hints) ==================== -->
+  <div id="controlsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="controlsTitle">
+    <div class="win-card modal-card">
+      <h3 id="controlsTitle">操作键位</h3>
+      <div class="keybind-list">
+        <div class="keybind-row"><span>移动角色</span><kbd>W A S D / 方向键</kbd></div>
+        <div class="keybind-row"><span>触控与鼠标</span><kbd>滑动 / 点击邻格</kbd></div>
+        <div class="keybind-row"><span>撤回一步</span><kbd>Z / Backspace</kbd></div>
+        <div class="keybind-row"><span>重置本层</span><kbd>R</kbd></div>
+        <div class="keybind-row"><span>切换迷雾</span><kbd>F</kbd></div>
+        <div class="keybind-row"><span>暂停与菜单</span><kbd>Esc</kbd></div>
+      </div>
+      <div class="win-actions">
+        <button id="btnCloseControls" class="btn btn-primary" type="button">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="engine.js"></script>
+  <script src="audio.js"></script>
+  <script src="renderer.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
