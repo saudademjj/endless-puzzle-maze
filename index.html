@@ -15,6 +15,8 @@
       <header class="title-topbar">
         <div class="title-edition">无尽迷塔 · 像素解密版</div>
         <div class="icon-actions">
+          <button id="titleBtnAtlas" class="btn" type="button">星图</button>
+          <button id="titleBtnBadges" class="btn" type="button">勋章 0/8</button>
           <button id="titleBtnFog" class="btn" type="button">迷雾：开</button>
           <button id="titleBtnMute" class="btn" type="button">音效</button>
           <button id="titleBtnTheme" class="btn" type="button">白昼</button>
@@ -108,8 +110,9 @@
             <span id="floorName" class="floor-name">初见金钥</span>
           </div>
           <div class="hud-pills">
+            <div id="worldStateBar" class="world-state-bar hidden" aria-label="机关物态"></div>
             <span id="blitzTimerPill" class="pill pill-timer hidden">03:00</span>
-            <span id="blitzBonusPill" class="pill pill-bonus hidden">+20秒</span>
+            <span id="blitzBonusPill" class="pill pill-bonus hidden">+12秒</span>
             <span id="ironmanLeftPill" class="pill pill-danger hidden">剩余 20 步</span>
             <span id="stepReadout" class="pill">步数 0</span>
             <span id="starReadout" class="pill pill-star">
@@ -127,6 +130,7 @@
             <div class="win-card">
               <div id="winStars" class="win-stars" aria-label="星级评价"></div>
               <h3 id="winTitle">抵达出口</h3>
+              <div id="winStamps" class="win-stamps hidden"></div>
               <div class="win-stats">
                 <span id="winSteps"></span>
               </div>
@@ -211,6 +215,7 @@
             <span id="highestReadout" class="accent-label">尚未破层</span>
           </div>
           <div id="tierGrid" class="tier-grid"></div>
+          <button id="btnOpenAtlas" class="btn" type="button">查看圣殿星图</button>
           <div class="form-grid divider-top">
             <div class="field-row">
               <span>前往层数</span>
@@ -249,7 +254,7 @@
               <strong id="blitzTimeVal">03:00</strong>
             </div>
           </div>
-          <div class="sub-desc">初始 180 秒倒计时，每抵达一座出口立即进入下一层并奖励 +20 秒，难度逐层递增。</div>
+          <div class="sub-desc">初始 180 秒倒计时，破关动态加时（+12/+15/+18 秒）；12 秒内无撤回破关触发「疾行」额外 +4 秒。</div>
           <button id="btnRestartBlitz" class="btn btn-primary" type="button">开启新一局极速连破</button>
         </section>
 
@@ -269,8 +274,11 @@
               <strong id="ironmanBudgetVal">20 步</strong>
             </div>
           </div>
-          <div class="sub-desc">铁人法则：全程禁止撤回与重置本层，每层限额步数耗尽即宣告远征终结。</div>
-          <button id="btnRestartIronman" class="btn btn-primary" type="button">开启新一轮深渊远征</button>
+          <div class="sub-desc">明棋精算法则：全局视野敞开，全程禁止撤回与重来，严苛步数耗尽即宣告远征终结。</div>
+          <div class="inline-row">
+            <button id="btnRestartIronman" class="btn btn-primary flex-1" type="button">重新远征</button>
+            <button id="btnGiveUpIronman" class="btn btn-danger flex-1" type="button">结束结算</button>
+          </div>
         </section>
 
         <!-- Daily Sanctum Panel -->
@@ -409,6 +417,48 @@
       <div class="win-actions">
         <button id="btnCloseControls" class="btn btn-primary" type="button">知道了</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== SANCTUM STAR ATLAS MODAL ==================== -->
+  <div id="atlasModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="atlasTitle">
+    <div class="win-card modal-wide">
+      <div class="modal-head">
+        <div>
+          <h3 id="atlasTitle">圣殿星图</h3>
+          <div id="atlasSubtitle" class="modal-sub">主线序章与深塔进度总览</div>
+        </div>
+        <button id="btnCloseAtlas" class="btn" type="button">关闭</button>
+      </div>
+      <div class="atlas-scroll">
+        <div class="atlas-group-label">圣殿序章（第 1 — 12 层）</div>
+        <div id="atlasPrologueGrid" class="atlas-grid"></div>
+        <div class="atlas-group-label">无尽深塔（第 13 层起）</div>
+        <div id="atlasDeepGrid" class="atlas-grid atlas-grid-compact"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PIXEL ACHIEVEMENTS MODAL ==================== -->
+  <div id="badgesModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="badgesTitle">
+    <div class="win-card modal-wide">
+      <div class="modal-head">
+        <div>
+          <h3 id="badgesTitle">像素勋章馆</h3>
+          <div id="badgesSubtitle" class="modal-sub">已解锁 0 / 8 枚像素勋章</div>
+        </div>
+        <button id="btnCloseBadges" class="btn" type="button">关闭</button>
+      </div>
+      <div id="badgesGrid" class="badges-grid"></div>
+    </div>
+  </div>
+
+  <!-- Pure-Solid Badge Unlock Toast -->
+  <div id="badgeToast" class="badge-toast hidden" role="status" aria-live="polite">
+    <div id="badgeToastIcon" class="badge-toast-icon" aria-hidden="true"></div>
+    <div class="badge-toast-text">
+      <span class="badge-toast-kicker">解锁像素勋章</span>
+      <strong id="badgeToastName"></strong>
     </div>
   </div>
 

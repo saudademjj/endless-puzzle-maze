@@ -142,6 +142,11 @@
     return cur;
   }
 
+  // Exact horizontal pixel-matrix mirror (for left-facing explorer with zero canvas transforms!)
+  function mirrorMatrix(rows) {
+    return rows.map((row) => row.split('').reverse().join(''));
+  }
+
   // ==================== HANDCRAFTED 16x16 PIXEL-ART SPRITE MATRICES ====================
   // Every single entry is strictly 16 rows x 16 cols of indexed pure-solid pixels!
   const SPRITE_DEFS = {
@@ -1324,6 +1329,9 @@
         atlas.sprites[`conv_${dir}_${f}`] = compileSprite(rotated, p32);
       }
     }
+    // Pre-bake left-facing mirrored explorer sprites (crisp integer pixels!)
+    atlas.sprites.explorer_0_l = compileSprite(mirrorMatrix(SPRITE_DEFS.explorer_0), p32);
+    atlas.sprites.explorer_1_l = compileSprite(mirrorMatrix(SPRITE_DEFS.explorer_1), p32);
     return atlas;
   }
 
@@ -1363,6 +1371,8 @@
 
       this.playerAnim = null;
       this.bumpAnim = null;
+      this.shakeAnim = null;
+      this.facing = 1; // 1 = right, -1 = left
       this.blockAnims = [];
       this.ripples = [];
       this.particles = [];
@@ -1395,11 +1405,12 @@
       }
     }
 
-    // Renders a 100% opaque 16x16 pixel-art PNG thumbnail (for brand icon, carried keys, and workshop palette)
-    getSpriteIconDataUrl(spriteKey, bgHex) {
-      const atlas = this._ensureThemeAtlas(this.themeName).lit;
+    // Renders a 100% opaque 16x16 pixel-art PNG thumbnail (supports lit or pure-solid dim atlas for locked badges!)
+    getSpriteIconDataUrl(spriteKey, bgHex, isDim) {
+      const pair = this._ensureThemeAtlas(this.themeName);
+      const atlas = isDim ? pair.dim : pair.lit;
       const bg = bgHex || atlas.palette.d;
-      const cacheKey = `${this.themeName}:${spriteKey}:${bg}`;
+      const cacheKey = `${this.themeName}:${isDim ? 'd' : 'l'}:${spriteKey}:${bg}`;
       if (this._iconCache[cacheKey]) return this._iconCache[cacheKey];
       const sp = atlas.sprites[spriteKey];
       if (!sp) return '';
@@ -1430,13 +1441,16 @@
       }
     }
 
-    setLevel(level, state) {
+    setLevel(level, state, opts) {
+      const preserveFog = !!(opts && opts.preserveFog && this.level === level);
       this.level = level;
       this.state = state;
       this.visited = new Set(state ? [state.p] : []);
-      this.exploredFog = new Set();
+      if (!preserveFog) this.exploredFog = new Set();
       this.litLanterns = new Set();
       this.playerAnim = null;
+      this.shakeAnim = null;
+      this.facing = 1;
       this.blockAnims = [];
       this.ripples = [];
       this.particles = [];
@@ -1492,6 +1506,10 @@
       const pal = this._ensureThemeAtlas(this.themeName).lit.palette;
 
       if (moveResult && moveResult.playerPath && moveResult.playerPath.length > 1) {
+        const p0 = moveResult.playerPath[0], p1 = moveResult.playerPath[moveResult.playerPath.length - 1];
+        const dxMove = (p1 % this.level.w) - (p0 % this.level.w);
+        if (dxMove < 0) this.facing = -1;
+        else if (dxMove > 0) this.facing = 1;
         for (const idx of moveResult.playerPath) {
           this.visited.add(idx);
           this.revealFogAround(idx);
@@ -1517,6 +1535,7 @@
             const col = ev.phase === 1 ? pal.U : pal.g;
             this.spawnRipple(ev.tile, col, this.tileSize * 1.25);
             this.spawnParticles(ev.tile, col, 10);
+            this.triggerShake(1, 95);
           } else if (ev.type === 'portal') {
             const col = ev.portalType === T.PORTAL_A ? pal.V : pal.E;
             this.spawnRipple(ev.from, col, this.tileSize * 1.1);
@@ -1526,6 +1545,7 @@
             this.spawnParticles(state.p, pal.C, 6);
           } else if (ev.type === 'crumble') {
             this.spawnParticles(ev.tile, pal.n, 10);
+            this.triggerShake(2, 115);
           } else if (ev.type === 'spring') {
             this.spawnRipple(ev.from, pal.T, this.tileSize * 1.15);
             this.spawnParticles(ev.to, pal.I, 10);
@@ -1533,6 +1553,7 @@
             this.revealFogAround(ev.tile, 4.2);
             this.spawnParticles(ev.tile, pal.g, 14);
             this.spawnRipple(ev.tile, pal.O, this.tileSize * 1.4);
+            this.triggerShake(1, 90);
           } else if (ev.type === 'lantern') {
             if (!this.litLanterns.has(ev.tile)) {
               this.litLanterns.add(ev.tile);
@@ -1544,6 +1565,7 @@
             const tIdx = ev.tile !== undefined ? ev.tile : state.p;
             this.spawnParticles(tIdx, pal.L, 10);
             this.spawnRipple(tIdx, pal.E, this.tileSize * 1.15);
+            if (ev.type === 'plates_open') this.triggerShake(2, 115);
           } else if (ev.type === 'win') {
             this.winFlash = 1;
             this.spawnRipple(ev.tile, pal.g, this.tileSize * 1.8);
@@ -1554,7 +1576,14 @@
     }
 
     triggerBump(dir) {
+      if (dir === 3) this.facing = -1;
+      else if (dir === 1) this.facing = 1;
       this.bumpAnim = { dx: this.engine.DX[dir], dy: this.engine.DY[dir], startTime: performance.now(), duration: 110 };
+      this.triggerShake(1, 75);
+    }
+
+    triggerShake(ampArtPx, duration) {
+      this.shakeAnim = { amp: Math.max(1, ampArtPx || 1), startTime: performance.now(), duration: duration || 90 };
     }
 
     tileCenter(idx) {
@@ -1680,8 +1709,19 @@
       const { w, h, grid } = this.level;
       const ts = this.tileSize;
       const ps = this.pixelScale;
-      const ox = this.offsetX;
-      const oy = this.offsetY;
+      let shakeX = 0, shakeY = 0;
+      if (this.shakeAnim) {
+        const spg = Math.max(0, (now - this.shakeAnim.startTime) / this.shakeAnim.duration);
+        if (spg >= 1) this.shakeAnim = null;
+        else {
+          const mag = Math.max(1, Math.round((1 - spg) * this.shakeAnim.amp * Math.max(1, Math.round(ps * 0.5))));
+          const stepIdx = Math.floor(now / 26);
+          shakeX = ((stepIdx & 1) === 0 ? 1 : -1) * mag;
+          shakeY = ((stepIdx & 2) === 0 ? 1 : -1) * Math.max(0, mag - 1);
+        }
+      }
+      const ox = this.offsetX + shakeX;
+      const oy = this.offsetY + shakeY;
       const st = this.state;
       const T = this.T;
 
@@ -1805,12 +1845,12 @@
         const anim = this.blockAnims.find((a) => a.toIdx === bIdx);
         const bt = anim ? Math.max(0, Math.min(1, (now - anim.startTime) / anim.duration)) : 1;
         const pos = anim ? this._interp(anim.path, bt) : this.tileCenter(bIdx);
-        const drawX = Math.round(pos.x - ts * 0.5);
-        const drawY = Math.round(pos.y - ts * 0.5);
+        const drawX = Math.round(pos.x + shakeX - ts * 0.5);
+        const drawY = Math.round(pos.y + shakeY - ts * 0.5);
         ctx.drawImage(grid[bIdx] === T.PLATE ? atlas.sprites.crate_locked : atlas.sprites.crate_normal, drawX, drawY, ts, ts);
       }
 
-      // Pass 3: Hand-Pixeled Explorer Holding Brass Lantern
+      // Pass 3: Hand-Pixeled Explorer Holding Brass Lantern (Left/Right crisp matrix mirror!)
       if (!this.workshopMode || st.p >= 0) {
         let pPos, hopPx = 0;
         if (this.playerAnim) {
@@ -1834,9 +1874,10 @@
             pPos.y += this.bumpAnim.dy * k;
           }
         }
-        const exX = Math.round(pPos.x - ts * 0.5);
-        const exY = Math.round(pPos.y - ts * 0.5 - hopPx);
-        ctx.drawImage(litAtlas.sprites[`explorer_${animFast}`], exX, exY, ts, ts);
+        const exX = Math.round(pPos.x + shakeX - ts * 0.5);
+        const exY = Math.round(pPos.y + shakeY - ts * 0.5 - hopPx);
+        const exKey = this.facing < 0 ? `explorer_${animFast}_l` : `explorer_${animFast}`;
+        ctx.drawImage(litAtlas.sprites[exKey], exX, exY, ts, ts);
       }
 
       // Pass 4: Pure-Solid Pixel-Perfect Square Burst Ripples & Pixel Sparks (Zero ctx.arc anti-aliasing!)

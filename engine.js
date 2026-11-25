@@ -998,35 +998,35 @@
     ],
     10: [
       '#########',
-      '#S...UME#',
-      '#.##.####',
-      '#.#..#..#',
-      '#.#II#L.#',
+      '#...#####',
+      '#.S.UM.E#',
+      '#.#.#####',
+      '#.#II#..#',
+      '#.#..#L.#',
       '#.#..#..#',
       '#.......#',
-      '#########',
       '#########'
     ],
     11: [
       '#########',
-      '#S..###E#',
-      '#.#.#.#G#',
-      '#....O#.#',
-      '#..X.#..#',
-      '#.#.....#',
-      '#....L..#',
-      '#########',
+      '#...#O#E#',
+      '#.#...#G#',
+      '#.S.X.#.#',
+      '#.#...#.#',
+      '#...L...#',
+      '#.#####.#',
+      '#.......#',
       '#########'
     ],
     12: [
       '#########',
       '#S.B.J#1#',
       '#####.#W#',
-      '#..P#...#',
-      '#.##.##P#',
-      '#...AIII#',
-      '#.#.###I#',
-      '#..#Ea.I#',
+      '#P..#...#',
+      '###.###P#',
+      '#2.AIIII#',
+      '#######I#',
+      '#EbaB.WI#',
       '#########'
     ]
   };
@@ -1514,14 +1514,25 @@
       }
     }
 
-    // 7. Phase Switches & Blue/Orange Phase Gates
+    // 7. Phase Switches & Blue/Orange Phase Gates (Ice-endpoint synergy aware!)
     if (hasPhase) {
       const passages = findPassages(grid, w, h).map((p) => p.idx).filter((c) => !inBlockChamber(c) && !initBlocks.includes(c));
+      const adjIce = (idx) => {
+        const x = idx % w, y = (idx - x) / w;
+        for (let d = 0; d < 4; d++) if (grid[(y + DY[d]) * w + (x + DX[d])] === T.ICE) return 1;
+        return 0;
+      };
       shuffle(rng, passages);
+      if (hasIce) passages.sort((a, b) => adjIce(b) - adjIce(a));
       const cuts = findCutCells(grid, w, h, startIdx, exitIdx, passages, portals);
       const numA = Math.min(passages.length, randInt(rng, 1, w >= 13 ? 3 : 2));
       const placedA = [];
-      if (cuts.length) { const c0 = pick(rng, cuts); grid[c0] = T.PHASE_A; placedA.push(c0); }
+      if (cuts.length) {
+        const iceCut = hasIce ? cuts.find((c) => adjIce(c)) : null;
+        const c0 = iceCut !== undefined && iceCut !== null ? iceCut : pick(rng, cuts);
+        grid[c0] = T.PHASE_A;
+        placedA.push(c0);
+      }
       for (const c of passages) { if (placedA.length >= numA) break; if (grid[c] === T.FLOOR) { grid[c] = T.PHASE_A; placedA.push(c); } }
       const numB = randInt(rng, 1, w >= 13 ? 3 : 2);
       let placedB = 0;
@@ -1706,10 +1717,15 @@
       }
     }
 
-    // 10. Crumble Fragile Floors (max 6, Spring-aware main route sorting!)
+    // 10. Crumble Fragile Floors (max 6, Spring-synergy & main-route aware!)
     const adjSwitch = (idx) => {
       const x = idx % w, y = (idx - x) / w;
       for (let d = 0; d < 4; d++) if (grid[(y + DY[d]) * w + (x + DX[d])] === T.SWITCH) return true;
+      return false;
+    };
+    const adjSpring = (idx) => {
+      const x = idx % w, y = (idx - x) / w;
+      for (let d = 0; d < 4; d++) if (grid[(y + DY[d]) * w + (x + DX[d])] === T.SPRING) return true;
       return false;
     };
     if (numCrumble > 0) {
@@ -1718,6 +1734,9 @@
       const dE = bfsDistances(grid, w, h, exitIdx, null, portals, true);
       const totalD = dS[exitIdx];
       passages.sort((a, b) => {
+        const spA = hasSpring && adjSpring(a) ? -1 : 0;
+        const spB = hasSpring && adjSpring(b) ? -1 : 0;
+        if (spA !== spB) return spA - spB;
         const onA = (totalD > 0 && dS[a] >= 0 && dE[a] >= 0 && dS[a] + dE[a] <= totalD + 4) ? 0 : (dS[a] >= 0 ? 1 : 2);
         const onB = (totalD > 0 && dS[b] >= 0 && dE[b] >= 0 && dS[b] + dE[b] <= totalD + 4) ? 0 : (dS[b] >= 0 ? 1 : 2);
         if (onA !== onB) return onA - onB;
@@ -1795,23 +1814,24 @@
     // Cap ratio & revisit rewards so tedious backtracking slogs never outscore crisp puzzles!
     let score = Math.min(72, steps) * 1.15 + Math.min(3.0, ratio) * 24 + Math.min(12, analysis.revisitCount) * 2.0;
 
-    // Tightened sweet-spot step windows (compact high-density thinking > 100-step fetch-quest fatigue!)
+    // Smooth V7.0 sweet-spot step windows (eliminates F12->F13 cliff & 70-step backtracking slogs!)
     if (tier) {
       const windows = {
-        novice:  [12, 28],
-        adept:   [18, 36],
-        mastery: [24, 48],
-        expert:  [30, 58],
-        grand:   [36, 66],
-        endless: [38, 70]
+        novice:  [12, 24],
+        adept:   [16, 30],
+        mastery: [22, 38],
+        expert:  [26, 46],
+        grand:   [30, 52],
+        endless: [32, 54]
       };
       const win = windows[tier.id];
       if (win) {
-        if (steps < win[0]) score -= (win[0] - steps) * 2.8;
-        else if (steps > win[1]) score -= (steps - win[1]) * 4.5;
-        else score += 26;
+        if (steps < win[0]) score -= (win[0] - steps) * 3.0;
+        else if (steps > win[1]) score -= (steps - win[1]) * 5.2;
+        else score += 32;
       }
     }
+    if (analysis.revisitCount > 12) score -= (analysis.revisitCount - 12) * 3.5;
 
     if ((cfg.keys || 0) > 0) {
       if (!analysis.keysCollected || !analysis.doorsCrossedCount) return -1200 + score;
@@ -1858,11 +1878,11 @@
     }
 
     // Heavy bonuses for genuine cross-mechanic synergy (Aha! interactions!)
-    if (cfg.ice && cfg.phase && analysis.icePhaseSynergy > 0) score += Math.min(3, analysis.icePhaseSynergy) * 45;
-    if ((cfg.crumble || 0) > 0 && cfg.spring && analysis.crumbleSpringSynergy > 0) score += Math.min(2, analysis.crumbleSpringSynergy) * 55;
-    if ((cfg.blocks || 0) > 0 && cfg.ice && analysis.blockIceSlides > 0) score += Math.min(3, analysis.blockIceSlides) * 45;
+    if (cfg.ice && cfg.phase && analysis.icePhaseSynergy > 0) score += Math.min(3, analysis.icePhaseSynergy) * 65;
+    if ((cfg.crumble || 0) > 0 && cfg.spring && analysis.crumbleSpringSynergy > 0) score += Math.min(2, analysis.crumbleSpringSynergy) * 75;
+    if ((cfg.blocks || 0) > 0 && cfg.ice && analysis.blockIceSlides > 0) score += Math.min(3, analysis.blockIceSlides) * 65;
 
-    if (steps > 78) score -= (steps - 78) * 3.5;
+    if (steps > 54) score -= (steps - 54) * 6.0;
     return score;
   }
 

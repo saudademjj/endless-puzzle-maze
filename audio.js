@@ -103,9 +103,13 @@
     tick() {
       this.tone(880, 0.04, 'square', 0.025, 0, 660);
     }
-    timeBonus() {
-      this.tone(659.25, 0.1, 'triangle', 0.055, 0);
-      this.tone(987.77, 0.16, 'sine', 0.055, 0.05);
+    timeBonus(streak) {
+      const mult = 1 + Math.min(8, Math.max(0, (streak || 1) - 1)) * 0.055;
+      this.tone(659.25 * mult, 0.1, 'triangle', 0.055, 0);
+      this.tone(987.77 * mult, 0.16, 'sine', 0.055, 0.05);
+    }
+    badgeUnlock() {
+      [587.33, 739.99, 880, 1174.66].forEach((n, i) => this.tone(n, 0.22, 'triangle', 0.055, i * 0.065));
     }
     gameOver() {
       const notes = [392, 349.23, 311.13, 261.63];
