@@ -2,7 +2,7 @@
 
 一款纯实色 16×16 像素画风格的 2D 纯逻辑解密迷宫游戏，零外部运行依赖，纯原生 HTML / CSS / Canvas / WebAudio 构建。
 
-**在线试玩**：https://saudademjj.github.io/endless-puzzle-maze/
+**在线试玩**：https://saudade.me/endless-puzzle-maze/
 
 ## 核心特性
 
