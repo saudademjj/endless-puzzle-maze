@@ -1,141 +1,70 @@
 <div align="center">
 
-# 无尽迷塔 · Endless Sanctum
+# Endless Sanctum (无尽迷塔)
 
-**纯实色 16×16 像素画 2D 逻辑解密迷宫 · 16 座手工秘室 · 四室模组拼构引擎 · 六大模式**
+**A 2D pixel logic puzzle maze in plain HTML5 Canvas and Web Audio, with no build step and no external dependencies.**
 
-[![在线试玩](https://img.shields.io/badge/在线试玩-saudade.me-f5b951?style=flat-square)](https://saudade.me/endless-puzzle-maze/)
-[![Vanilla JS](https://img.shields.io/badge/技术栈-纯原生_HTML5%2FCanvas%2FWebAudio-28364d?style=flat-square)](https://github.com/saudademjj/endless-puzzle-maze)
-[![Zero Dependencies](https://img.shields.io/badge/外部依赖-Zero_Dependencies-22bd7e?style=flat-square)](https://github.com/saudademjj/endless-puzzle-maze)
-[![License: MIT](https://img.shields.io/badge/License-MIT-38bdf8?style=flat-square)](LICENSE)
+**English** · [简体中文](README.zh-CN.md)
 
-**[立即在线试玩 → https://saudade.me/endless-puzzle-maze/](https://saudade.me/endless-puzzle-maze/)**
+[![Play Online](https://img.shields.io/badge/Play-saudade.me-f5b951?style=flat-square&labelColor=0F172A)](https://saudade.me/endless-puzzle-maze/)
+[![Vanilla JS](https://img.shields.io/badge/Vanilla_JS-HTML5_Canvas_%2B_Web_Audio-28364d?style=flat-square)](https://github.com/saudademjj/endless-puzzle-maze)
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-0D6B4E?style=flat-square&labelColor=0F172A)](https://github.com/saudademjj/endless-puzzle-maze)
+[![MIT](https://img.shields.io/badge/MIT-0F172A?style=flat-square)](LICENSE)
+
+**[Play in your browser](https://saudade.me/endless-puzzle-maze/)**
 
 </div>
-
----
-
-## 实机画面预览
 
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="docs/preview-finale-f60.png" alt="第 60 层 圣殿终章 · 万象归一（虚空圣域生态）" />
+      <img src="docs/preview-finale-f60.png" alt="Floor 60 finale puzzle in the Void Sanctum palette" />
       <br />
-      <sub><strong>六阶 · 虚空圣域（第 60 层终章「万象归一」）</strong><br />11×11 全机关合鸣 · 跨迷雾因果光脉 · 按需启示指引</sub>
+      <sub><strong>Floor 60 (Void Sanctum)</strong>: 11×11 finale combining all puzzle mechanics</sub>
     </td>
     <td width="50%" align="center">
-      <img src="docs/preview-vault-echo.png" alt="第 15 层 圣殿秘室 · 影偶同心（熔铜地窖生态）" />
+      <img src="docs/preview-vault-echo.png" alt="Floor 15 mirror twin vault in the Copper Cellar palette" />
       <br />
-      <sub><strong>三阶 · 熔铜地窖（第 15 层秘室「影偶同心」）</strong><br />青银影偶左右镜像共步 · 可选圣殿星核 · 纯像素物态栏</sub>
+      <sub><strong>Floor 15 (Copper Cellar)</strong>: mirror twin vault with optional star core</sub>
     </td>
   </tr>
 </table>
 
----
+## What the game is like
 
-## 项目简介
+Endless Sanctum is a turn-based 2D puzzle maze drawn with 16×16 solid-color pixel sprites and synthesized Web Audio sound. Every generated floor is checked by an in-browser BFS solver before you play it.
 
-**《无尽迷塔》（Endless Sanctum）** 是一款零外部运行依赖、纯原生 Web 技术构建的 2D 像素逻辑解密迷宫游戏。
+- **Mechanics that interact**: push crates into broken bridges to build crossings, bounce crates over walls with springs, send them through portals, or slide them on ice as stops. Flip levers to toggle blue/orange gates and reverse every conveyor belt. Light your lantern at a bronze brazier to melt ice tiles and stop mid-slide. Move a mirrored shadow twin across walls to hit switches and pick up keys.
+- **Handcrafted and procedural floors**: starts with a 12-floor wordless intro that teaches each mechanic by playing, followed by 16 handcrafted vault puzzles (every 3rd floor from F15 to F60) and infinite deeper floors assembled from 4×4 room modules across 6 visual themes.
+- **Optional star cores**: hidden on intro, vault, and deep floors, each verified reachable by the solver.
+- **Helpful hints without nagging**: fog of war remembers explored tiles when you reset a floor (`R`). Press `H` once for the next move direction and a short hint, or twice for the next 3 steps. If you walk into a dead end, the solver offers a one-click rewind to the last solvable step.
 
-区别于“走迷宫找出口”的传统随机迷宫，本作将**系统级机关化学反应**、**16 座手工精巧秘室**与**四象限模组拼构程序化生成**融为一体：所有随机生成的深塔关卡均经过完整状态空间 BFS 求解器数学验证，保证 **100% 必有解**、具备真实的策略纵深与绕路巧思，并严格奉行**纯实色、零透明度、零包边**的克制像素美学。
+## Modes
 
----
+| Mode | Rules |
+| :--- | :--- |
+| **Endless Sanctum** | 12 intro floors, 16 handcrafted vaults, and infinite procedural floors with a 60-floor map jump and seed switcher |
+| **Speedrun** | 180-second timed run; clearing floors adds time (`+12 / +15 / +18 s`), with a `+4 s` bonus for clears under 12 seconds without hints |
+| **Iron Abyss** | Full visibility, strict move limit, one life, no undo or hints; pick 1 of 3 blessings every 2 floors |
+| **Daily Sanctum** | Three shared daily seeded puzzles (Easy, Intermediate, Master) with shareable results |
+| **Custom** | 6 presets, grid size from 7×7 to 15×15, selectable mechanics, custom seeds, and share links |
+| **Workshop** | 30-brush level editor with one-click BFS solvability check, instant playtest, `MZ3:` codes, and `#play=` links |
 
-## 核心亮点
+## Controls
 
-### 1. 纯实色 `16×16` 像素画引擎与六阶生态
-- **离屏像素图集烘焙**：基于离屏 `ImageData` / `Uint32Array` 预编译 70+ 帧逐像素手绘精灵（含双帧动态机关、左右镜像角色、90° 矩阵旋转传送带），主画布采用 `{ alpha: false }`、`imageSmoothingEnabled = false` 与设备像素整数倍缩放，零透明、零渐变、零阴影、零抗锯齿发虚。
-- **六阶纯实色地貌生态（日夜双主题）**：攀塔历程依次穿越 **苔石廊道 → 寒霜冰窟 → 熔铜地窖 → 星辉秘库 → 绯红古坛 → 虚空圣域**，每阶拥有独立纯实色砖石色盘与五声调性步进旋律。
-- **无包边 5 阶纯实色平面 UI**：全站零描边、零分割线、零画布外框，以 5 阶明度色块与 `2px` 像素微角构建现代扁平层次；顶部纯像素物态栏无文字实时反馈日月节拍、蓝橙相位、圣火、影偶、压板与星核状态。
+| Action | Key / Input |
+| :--- | :--- |
+| Move | `W` `A` `S` `D`, arrow keys, swipe, or tap an adjacent/explored tile |
+| Undo | `Z` or `Backspace` (requires a blessing in Iron Abyss) |
+| Reset floor | `R` (keeps explored fog outline; disabled in Iron Abyss) |
+| Hint | `H` (1st press: direction; 2nd press: 3-step path; dead-end rewind; disabled in Iron Abyss) |
+| Wait / flip sun-moon beat | `Space` |
+| Toggle fog | `F` (always visible in Iron Abyss) |
+| Pause / menu | `Esc` |
 
-### 2. 系统级机关化学反应
-本作的十二类机关并非孤立的“钥匙开门”，而是彼此产生涌现式交互：
+## Run locally and test
 
-| 机关组合 | 涌现化学反应 |
-| --- | --- |
-| **木箱 × 坍塌裂桥** | 推入已碎裂的裂木桥深渊，木箱会永久填平坑洞化作稳固木桥（可继续推第二个木箱过桥） |
-| **木箱 × 弹簧 / 魔镜 / 冰面 / 铁栅** | 木箱可踏弹簧**凌空越墙**、穿过拱形魔镜跨岛、在冰面滑行并充当主角的**动态急停挡板**、经敞开铁栅跨室转运 |
-| **拉杆开关 × 传送带** | 扳动拉杆不仅切换蓝/橙铁栅开闭，更同步将全场传送带 **180° 反向运转**（视觉与物理同步反转） |
-| **青铜火盆 × 寒冰滑道** | 触碰火盆为提灯附魔圣火；携圣火踏入冰面瞬间融化该格冰砖并**急停立定**，创造新的转折支点 |
-| **影偶共步（Mirror Twin）** | 青银幽影偶与主角**左右镜像、上下同向**同步移动，可借隔墙错位对齐、自带局部驱雾光圈，并独立踩地秤、点火盆、拨拉杆、拾钥匙与星核 |
-| **可选「圣殿星核」** | 序章、全部秘室与深塔均藏有经求解器单独验证可达的高难支线星核，携核破关在结算与星图点亮「鎏金冠星」 |
-
-### 3. 12 重序章 + 16 座手工秘室 + 四室模组拼构引擎
-- **12 层无字序章（F1–F12）**：由浅入深用地形本身教会全部基础机关，无需长篇文字教程。
-- **16 座手工「圣殿秘室」（F15–F60，逢 3 层一座，F63+ 对称轮换）**：
-
-  | 层数 | 秘室 | 招牌巧思 | 层数 | 秘室 | 招牌巧思 |
-  | --- | --- | --- | --- | --- | --- |
-  | F15 | **影偶同心** | 隔墙错位引影偶点火压秤 | F39 | **日冰调拍** | 单步滑冰翻转日月奇偶步频 |
-  | F18 | **以箱架桥** | 踏断裂桥后推箱填渊返程 | F42 | **双相冰匣** | 蓝橙栅双切运箱入冰窖 |
-  | F21 | **逆流翻相** | 扳杆反转传送带逆向返航 | F45 | **火桥双渡** | 圣火融冰腾位 + 推箱填断桥 |
-  | F24 | **圣火融冰** | 引圣火融冰造出滑道刹车点 | F48 | **逆带运箱** | 顺流扳杆反带后逆推木箱压秤 |
-  | F27 | **镜箱奇渡** | 推箱入魔镜跨岛 + 弹簧越壁 | F51 | **双镜回环** | 紫绿双镜串联三岛回环破锁 |
-  | F30 | **弹簧飞箱** | 推木箱踏弹簧飞越石墙落秤 | F54 | **影偶借火** | 异形墙对齐影偶遥点火盆取钥 |
-  | F33 | **冰箱借停** | 推箱滑冰作挡板急停取钥再落秤 | F57 | **双箱叠桥** | 主动破桥一箱填渊二箱过桥 |
-  | F36 | **影镜冰阵** | 影偶滑冰共舞与双相协作 | F60 | **万象归一** | 11×11 全机关合鸣终极圣殿 |
-
-- **16 模组四室拼构程序化生成**：非秘室深塔层采用 **16 套手工 `4×4` 微谜题房间模组** 在四象限拼构（优先生成「起点直视锁门 → 破侧翼取钥/拨杆 → 回溯解锁主翼与终室」的塞尔达式枢纽回溯结构），与有机迷宫算法同场竞优，兼顾空间建筑感、红鲱鱼绕行深度与约 `20ms` 级极速求解。
-
-### 4. 低摩擦解谜手感与按需「启示 (H)」
-- **默认迷雾 + 同层重置保留记忆**：未探索区域采用雕花纯实色迷雾砖，已探明区域无缝切至暗调纯实色图集；按 `R` 重来本层自动保留已探轮廓，减少重复探路负担。
-- **跨迷雾因果光流 & 破局回放**：扳杆、压板、火盆解开远方封印门时发射纯实色像素彗星穿透迷雾；破关触发金色足迹回溯光流，并支持一键**「回放破局」**。
-- **按需两段式「启示 (H)」**：默认完全隐藏零打扰；卡关时按 `H` 第 1 次显示下一步脉冲像素箭头、跨迷雾四角目标定位框与一句精炼思路，第 2 次展开前 3 步像素轨迹；若已误走成死局，求解器自动回溯历史并给出**一键撤回至最近可解步**按钮。
-
----
-
-## 六大游玩模式
-
-| 模式 | 核心规则与特色 |
-| --- | --- |
-| **无尽迷塔** | 12 重序章 + 16 座手工秘室 + 六阶生态无限深塔；内置 60 层星图跳层、鎏金冠星标记与世界种子切换 |
-| **极速连破** | 180 秒限时连闯，按连破阶段动态加时（`+12 / +15 / +18` 秒），12 秒内无协助通关触发 `+4` 秒「疾行」奖励 |
-| **铁人深渊** | 全局明棋敞开视野、严苛步数配额一命深入，禁用常规撤回与启示；**每连破 2 层三选一「圣殿祝福」**（轻羽步、时光砂、疾风靴、秘银怀表、引火石、寻钥罗盘）构筑本轮流派 |
-| **每日圣殿** | 按日历日期生成三座全球定种试炼（初阶 / 精研 / 宗师），角逐九星战绩并一键复制战报 |
-| **自由定制** | 6 套流派预设（含影偶共步），自由配置尺寸（7×7–15×15）、十一重机关与盘面种子，支持一键复制直达挑战链接 |
-| **迷宫工坊** | 30 枚像素画笔（含影偶起点与圣殿星核）自由绘制，内置 BFS 一键验通、亲自试玩、`MZ3:` 分享码与 `#play=` 直达挑战链接 |
-
-内置 **12 枚纯实色像素勋章**（含「秘室行者」「巧思宗师」「星核猎手」「影偶契约」等），未解锁状态采用暗调像素图集纯实色呈现。
-
----
-
-## 操作键位
-
-| 操作 | 按键 / 手势 |
-| --- | --- |
-| 移动角色 | `W` `A` `S` `D` / 方向键 / 触控滑动 / 点选邻格或已探明安全路径（长按遇岔路自动停驻） |
-| 撤回一步 | `Z` / `Backspace`（铁人深渊需「秘银怀表」祝福） |
-| 重置本层 | `R`（保留本层已探明迷雾轮廓；铁人深渊禁用） |
-| 卡关启示 | `H`（第 1 次方向与目标定位，第 2 次前 3 步轨迹；死局支持一键撤回；铁人深渊禁用） |
-| 原位调拍 | `Space`（铁人深渊持有「时光砂」祝福时翻转日月节拍） |
-| 切换迷雾 | `F`（铁人深渊固定明棋） |
-| 暂停 / 菜单 | `Esc` |
-
----
-
-## 技术架构与目录结构
-
-项目完全基于浏览器原生 API 构建，无任何构建链与第三方依赖：
-
-```text
-endless-puzzle-maze/
-├── index.html        # 语义化多模式界面、圣殿星图、勋章馆、祝福三选一与弹窗结构
-├── style.css         # 无包边 5 阶纯实色明度分层样式表（深曜石 / 暖砂岩双主题）
-├── engine.js         # 物理引擎、完整状态空间 BFS 求解器、16 秘室、16 模组四室拼构与死局诊断
-├── renderer.js       # 16×16 纯实色离屏像素图集引擎、6 阶生态色盘、双图集迷雾与像素粒子特效
-├── audio.js          # WebAudio 零样本合成音效引擎（六大生态五声调性步进旋律与机关音效）
-├── app.js            # 六大模式状态机、存档迁移、破局回放、工坊编解码与 #play= 链接分享
-├── test_engine.mjs   # Node 端自动化求解器回归与多随机种子压力测试脚本
-├── favicon.svg       # 纯实色像素风圣殿灯标图标
-└── docs/             # 实机画面预览截图
-```
-
----
-
-## 本地运行与测试
-
-克隆仓库后，在项目根目录启动任意静态文件服务器即可游玩：
+Serve the folder with any static HTTP server:
 
 ```bash
 git clone https://github.com/saudademjj/endless-puzzle-maze.git
@@ -143,16 +72,31 @@ cd endless-puzzle-maze
 python3 -m http.server 8080
 ```
 
-在浏览器打开 `http://127.0.0.1:8080/` 即可体验。
+Open `http://127.0.0.1:8080/` in a browser.
 
-运行 Node 端关卡可解性与性能压测（需 Node.js 18+）：
+To run the Node 18+ solver regression and seed stress test:
 
 ```bash
 node test_engine.mjs
 ```
 
----
+<details>
+<summary>Files</summary>
 
-## 开源许可
+```text
+endless-puzzle-maze/
+├── index.html      # Multi-mode layout, floor map, medals, modals
+├── style.css       # Light and dark solid-color themes
+├── engine.js       # Game rules, full-state BFS solver, 16 vaults, 4x4 room generator, dead-end check
+├── renderer.js     # Offscreen 16x16 pixel sprite atlas, 6 palettes, fog and particle effects
+├── audio.js        # Zero-sample Web Audio synthesizer
+├── app.js          # Mode state machine, saves, replay, workshop share links
+├── test_engine.mjs # Node regression and random-seed solver stress test
+└── docs/           # Preview screenshots
+```
 
-本项目基于 [MIT License](LICENSE) 开源。
+</details>
+
+## License
+
+[MIT](LICENSE)
